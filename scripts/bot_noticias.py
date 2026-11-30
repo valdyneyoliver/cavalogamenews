@@ -10,12 +10,13 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 POSTS_FILE = Path("posts.json")
 STATE_FILE = Path("discord_posted.json")
-BASE_URL = "https://cavalogamenews.com.br/noticias/"
+BASE_URL = "https://cavalogamenews.com.br/"
 MAX_PER_RUN = 10
 
 
@@ -32,17 +33,12 @@ def article_id(post):
 
 
 def article_url(post):
-    link = str(post.get("link", "")).strip()
-
-    if link.startswith(("https://", "http://")):
-        return link
-
     slug = article_id(post)
 
     if slug:
-        return f"{BASE_URL}{slug}.html"
+        return f"{BASE_URL}?noticia={quote(slug)}"
 
-    return "https://cavalogamenews.com.br/"
+    return BASE_URL
 
 
 def send_to_discord(post, webhook):
