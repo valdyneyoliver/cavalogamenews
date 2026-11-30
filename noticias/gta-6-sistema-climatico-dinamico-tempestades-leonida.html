@@ -540,11 +540,11 @@ footer {
       </div>
     </article>
 
-    <aside class="sidebar-card" aria-label="Últimas notícias">
+    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-news-id="gta-6-sistema-climatico-dinamico-tempestades-leonida">
       <h2 class="sidebar-title">Últimas notícias</h2>
       <div class="related-list">
         
-<a href="../noticias/arc-raiders-retorno-permanente-pve-ceasefire.html" class="related-card">
+<a href="../?noticia=arc-raiders-retorno-permanente-pve-ceasefire" class="related-card">
   <img src="https://pbs.twimg.com/media/HYZMZxcXYAAloOL?format=jpg&amp;name=large" alt="ARC Raiders anuncia retorno permanente do PvE com nova condição de mapa Ceasefire" loading="lazy">
   <div class="related-content">
     <div class="category">Notícias · Game</div>
@@ -556,7 +556,7 @@ footer {
   </div>
 </a>
 
-<a href="../noticias/bethesda-novo-logotipo-permanente-animacao-futuros-jogos.html" class="related-card">
+<a href="../?noticia=bethesda-novo-logotipo-permanente-animacao-futuros-jogos" class="related-card">
   <img src="https://pbs.twimg.com/media/HYXrn2RXMAATQSV?format=jpg&amp;name=medium" alt="Bethesda confirma novo logotipo permanente e animação nos futuros jogos" loading="lazy">
   <div class="related-content">
     <div class="category">Notícias · Game</div>
@@ -568,7 +568,7 @@ footer {
   </div>
 </a>
 
-<a href="../noticias/gears-of-war-e-day-season-2-legacy-personagens-mapas-wingman.html" class="related-card">
+<a href="../?noticia=gears-of-war-e-day-season-2-legacy-personagens-mapas-wingman" class="related-card">
   <img src="https://pbs.twimg.com/media/HYY4V9bWwAIVScG?format=jpg&amp;name=medium" alt="Gears of War: E-Day anuncia Season 2: Legacy com personagens clássicos, mapas e modo Wingman" loading="lazy">
   <div class="related-content">
     <div class="category">Notícias · Game · Pc · Xbox</div>
@@ -580,7 +580,7 @@ footer {
   </div>
 </a>
 
-<a href="../noticias/jurassic-world-evolution-3-sanctuary-expansion.html" class="related-card">
+<a href="../?noticia=jurassic-world-evolution-3-sanctuary-expansion" class="related-card">
   <img src="https://img.youtube.com/vi/fC-FgGC5dmU/maxresdefault.jpg" alt="Jurassic World Evolution 3: Sanctuary Expansion chega em 8 de dezembro com nova campanha e sete espécies" loading="lazy">
   <div class="related-content">
     <div class="category">Game · PC · PlayStation · Xbox</div>
@@ -592,7 +592,7 @@ footer {
   </div>
 </a>
 
-<a href="../noticias/gta-6-atualizacao-1-003-centenas-correcoes.html" class="related-card">
+<a href="../?noticia=gta-6-atualizacao-1-003-centenas-correcoes" class="related-card">
   <img src="https://www.rockstargames.com/VI/_next/static/media/Jason_Duval_18.000.jk1plncsr.jpg?akim=1&amp;imdensity=1&amp;imwidth=3840" alt="GTA 6 recebe atualização 1.003 com centenas de correções; confira as novidades" loading="lazy">
   <div class="related-content">
     <div class="category">Notícias · Game · PlayStation · Xbox</div>
@@ -692,70 +692,89 @@ footer {
 </script>
 
 <script>
-(function() {
-  const lista = document.querySelector('.related-list');
-  if (!lista) return;
+/* Atualiza somente a lista "Últimas notícias" com o posts.json mais recente.
+   Se a rede falhar, os cards já gerados continuam visíveis como alternativa. */
+(async function() {
+  const aside = document.querySelector('.sidebar-card[aria-label="Últimas notícias"]');
+  if (!aside) return;
 
-  const noticiaAtual = "gta-6-sistema-climatico-dinamico-tempestades-leonida";
+  const list = aside.querySelector('.related-list');
+  if (!list) return;
 
-  function escapar(valor) {
-    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function(caractere) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[caractere];
-    });
-  }
+  const currentId = aside.dataset.currentNewsId || '';
 
-  function categoriaTexto(valor) {
+  function imagemDaNoticia(valor) {
+    const imagem = String(valor || '').trim();
+    if (!imagem) return '';
+    if (/^(https?:|data:)/i.test(imagem) || imagem.startsWith('//') || imagem.startsWith('/')) return imagem;
+    if (imagem.startsWith('../')) return imagem;
+    return '../' + (imagem.startsWith('./') ? imagem.slice(2) : imagem);
+
+  function categoriaDaNoticia(valor) {
     if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
     return String(valor || 'Notícia');
   }
 
-  function urlFonte(post) {
-    for (const chave of ['link', 'fonte_url', 'url', 'fonte']) {
-      const valor = String(post[chave] || '').trim();
-      if (/^https?:\/\//i.test(valor)) return valor;
-    }
-    return '';
-  }
+  try {
+    const resposta = await fetch('../posts.json?at=' + Date.now(), { cache: 'no-store' });
+    if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
 
-  function imagemUrl(valor) {
-    const url = String(valor || '').trim();
-    if (!url) return '';
-    if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
-    return '../' + url.replace(/^[.\/]+/, '');
-  }
+    const posts = await resposta.json();
+    if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
 
-  fetch('../posts.json?_=' + Date.now(), { cache: 'no-store' })
-    .then(function(resposta) {
-      if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
-      return resposta.json();
-    })
-    .then(function(posts) {
-      if (!Array.isArray(posts)) return;
-      const recentes = posts.filter(function(post) {
-        return post && String(post.id || '').trim() && String(post.id).trim() !== noticiaAtual;
-      }).slice(0, 5);
+    const recentes = posts
+      .filter(post => post && String(post.id || '').trim() && String(post.id).trim() !== currentId)
+      .slice(0, 5);
 
-      const cards = recentes.map(function(post) {
-        const id = String(post.id).trim();
-        const titulo = String(post.titulo || 'CavaloGameNews');
-        const fonte = urlFonte(post);
-        const destino = fonte || '../noticias/' + encodeURIComponent(id) + '.html';
-        const alvo = fonte ? ' target="_blank" rel="noopener noreferrer"' : '';
-        return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
-          '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
-          '<div class="related-content">' +
-          '<div class="category">' + escapar(categoriaTexto(post.categoria)) + '</div>' +
-          '<h3>' + escapar(titulo) + '</h3>' +
-          '<div class="related-meta"><span class="related-author">Autor: ' + escapar(post.autor || 'Valdiney') + '</span>' +
-          '<time class="related-date">' + escapar(post.data || '') + '</time></div>' +
-          '</div></a>';
-      }).join('');
+    const fragmento = document.createDocumentFragment();
 
-      if (cards) lista.innerHTML = cards;
-    })
-    .catch(function(erro) {
-      console.warn('A seção Últimas notícias permaneceu com a versão salva na página.', erro);
+    recentes.forEach(post => {
+      const id = String(post.id).trim();
+      const titulo = String(post.titulo || 'CavaloGameNews');
+      const card = document.createElement('a');
+      card.className = 'related-card';
+      card.href = '../?noticia=' + encodeURIComponent(id);
+
+      const img = document.createElement('img');
+      img.src = imagemDaNoticia(post.imagem);
+      img.alt = titulo;
+      img.loading = 'lazy';
+      card.appendChild(img);
+
+      const conteudo = document.createElement('div');
+      conteudo.className = 'related-content';
+
+      const categoria = document.createElement('div');
+      categoria.className = 'category';
+      categoria.textContent = categoriaDaNoticia(post.categoria);
+      conteudo.appendChild(categoria);
+
+      const tituloElemento = document.createElement('h3');
+      tituloElemento.textContent = titulo;
+      conteudo.appendChild(tituloElemento);
+
+      const meta = document.createElement('div');
+      meta.className = 'related-meta';
+
+      const autor = document.createElement('span');
+      autor.className = 'related-author';
+      autor.textContent = 'Autor: ' + String(post.autor || 'Valdiney');
+
+      const data = document.createElement('time');
+      data.className = 'related-date';
+      data.textContent = String(post.data || '');
+
+      meta.appendChild(autor);
+      meta.appendChild(data);
+      conteudo.appendChild(meta);
+      card.appendChild(conteudo);
+      fragmento.appendChild(card);
     });
+
+    list.replaceChildren(fragmento);
+  } catch (erro) {
+    console.warn('CavaloGameNews: mantendo a lista de notícias já gerada.', erro);
+  }
 })();
 </script>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
