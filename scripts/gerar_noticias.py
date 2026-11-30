@@ -2,7 +2,7 @@ import json
 import os
 import html
 import re
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, quote
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from xml.sax.saxutils import escape as xml_escape
@@ -12,10 +12,10 @@ from xml.sax.saxutils import escape as xml_escape
 # =========================================================
 BASE_URL = "https://cavalogamenews.com.br"
 POSTS_FILE = "posts.json"
-NEWS_DIR = "noticia"
+NEWS_DIR = "noticias"
 SITEMAP_FILE = "sitemap.xml"
-LOGO_PATH = "../../img/logo.png"
-FAVICON_PATH = "../../img/logo_cavalo.png"
+LOGO_PATH = "../img/logo.png"
+FAVICON_PATH = "../img/logo_cavalo.png"
 
 with open(POSTS_FILE, "r", encoding="utf-8") as f:
     posts = json.load(f)
@@ -77,7 +77,7 @@ def gerar_videos(post):
                 videos_html += f"""
 <div class="video-container">
   <video controls preload="metadata">
-    <source src="../../{video_url}" type="video/mp4">
+    <source src="../{video_url}" type="video/mp4">
     Seu navegador não suporta vídeo HTML5.
   </video>
 </div>
@@ -143,7 +143,7 @@ def url_fonte(post):
 
 
 def caminho_imagem_relacionada(value):
-    """Mantém URLs externas intactas e ajusta caminhos locais para as páginas em /noticia/ID/."""
+    """Mantém URLs externas intactas e ajusta apenas caminhos locais para /noticias/."""
     value = str(value or "").strip()
     if not value:
         return ""
@@ -151,7 +151,7 @@ def caminho_imagem_relacionada(value):
         return value
     if value.startswith("/"):
         return value
-    return "../../" + value.lstrip("./")
+    return "../" + value.lstrip("./")
 
 
 def formatar_data_publicacao(data_hora):
@@ -228,7 +228,7 @@ def renderizar_conteudo(post):
                 conteudo_html += f"""
 <div class="video-container">
   <video controls preload="metadata">
-    <source src="../../{escape_attr(url)}" type="video/mp4">
+    <source src="../{escape_attr(url)}" type="video/mp4">
     Seu navegador não suporta vídeo HTML5.
   </video>
 </div>
@@ -309,7 +309,7 @@ for post in posts:
     categoria = html.escape(categoria_texto)
     data = html.escape(data_texto)
 
-    news_url = f"{BASE_URL}/noticia/{post_id}/"
+    news_url = f"{BASE_URL}/noticias/{post_id}.html"
     generated_news_urls.append(news_url)
     conteudo_html = renderizar_conteudo(post)
     videos_html = gerar_videos(post)
@@ -342,9 +342,8 @@ for post in posts:
             related_data = str(related.get("data", ""))
             related_autor = str(related.get("autor", "Valdiney"))
             related_imagem_url = caminho_imagem_relacionada(related_imagem)
-            # Os cards de notícias relacionadas devem abrir a página individual
-            # do CavaloGameNews, e não o link externo da fonte.
-            related_href = f"../../noticia/{related_id}/"
+            # Cards de notícias sempre abrem a notícia dentro da página inicial.
+            related_href = f"../?noticia={quote(related_id)}"
             cards_html += f"""
 <a href="{escape_attr(related_href)}" class="related-card">
   <img src="{escape_attr(related_imagem_url)}" alt="{escape_attr(related_titulo)}" loading="lazy">
@@ -368,8 +367,7 @@ for post in posts:
     autor_texto = str(post.get("autor") or "Valdiney Oliver").strip()
     autor_html = html.escape(autor_texto)
 
-    caminho = os.path.join(NEWS_DIR, post_id, "index.html")
-    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    caminho = os.path.join(NEWS_DIR, f"{post_id}.html")
 
     # Mantém o horário que já estava publicado; se a página antiga não tinha
     # horário, acrescenta o horário atual de Fortaleza durante esta atualização.
@@ -827,11 +825,11 @@ footer {{
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="../../index.html" aria-label="CavaloGameNews - página inicial">
+    <a class="brand" href="../index.html" aria-label="CavaloGameNews - página inicial">
       <img src="{LOGO_PATH}" alt="CavaloGameNews">
     </a>
     <div class="header-actions">
-  <a class="home-button" href="../../index.html">← Página inicial</a>
+  <a class="home-button" href="../index.html">← Página inicial</a>
 
   <button class="support-button" id="supportButton" type="button">
     💚 Apoie
@@ -875,7 +873,7 @@ footer {{
 </div>
 
 <main class="page-wrap">
-  <div class="breadcrumbs"><a href="../../index.html">Início</a> / {categoria}</div>
+  <div class="breadcrumbs"><a href="../index.html">Início</a> / {categoria}</div>
   <div class="layout">
     <article class="article-card">
       <div class="article-head">
@@ -888,11 +886,11 @@ footer {{
         {conteudo_html}
         {videos_html}
         {fonte_html}
-        <a class="back-button" href="../../index.html">← Voltar para as notícias</a>
+        <a class="back-button" href="../index.html">← Voltar para as notícias</a>
       </div>
     </article>
 
-    <aside class="sidebar-card" aria-label="Últimas notícias">
+    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-news-id="{escape_attr(post_id)}">
       <h2 class="sidebar-title">Últimas notícias</h2>
       <div class="related-list">
         {related_html}
@@ -904,7 +902,7 @@ footer {{
 
 <footer>
     © 2026 CavaloGameNews — Todos os direitos reservados. |
-    <a href="../../politica-de-privacidade.html">Política de Privacidade</a>
+    <a href="../politica-de-privacidade.html">Política de Privacidade</a>
 </footer>
 
 <script>
@@ -984,70 +982,89 @@ footer {{
 </script>
 
 <script>
-(function() {{
-  const lista = document.querySelector('.related-list');
-  if (!lista) return;
+/* Atualiza somente a lista "Últimas notícias" com o posts.json mais recente.
+   Se a rede falhar, os cards já gerados continuam visíveis como alternativa. */
+(async function() {{
+  const aside = document.querySelector('.sidebar-card[aria-label="Últimas notícias"]');
+  if (!aside) return;
 
-  const noticiaAtual = {json.dumps(post_id)};
+  const list = aside.querySelector('.related-list');
+  if (!list) return;
 
-  function escapar(valor) {{
-    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function(caractere) {{
-      return {{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }}[caractere];
-    }});
-  }}
+  const currentId = aside.dataset.currentNewsId || '';
 
-  function categoriaTexto(valor) {{
+  function imagemDaNoticia(valor) {{
+    const imagem = String(valor || '').trim();
+    if (!imagem) return '';
+    if (/^(https?:|data:)/i.test(imagem) || imagem.startsWith('//') || imagem.startsWith('/')) return imagem;
+    if (imagem.startsWith('../')) return imagem;
+    return '../' + (imagem.startsWith('./') ? imagem.slice(2) : imagem);
+
+  function categoriaDaNoticia(valor) {{
     if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
     return String(valor || 'Notícia');
   }}
 
-  function urlFonte(post) {{
-    for (const chave of ['link', 'fonte_url', 'url', 'fonte']) {{
-      const valor = String(post[chave] || '').trim();
-      if (/^https?:\/\//i.test(valor)) return valor;
-    }}
-    return '';
-  }}
+  try {{
+    const resposta = await fetch('../posts.json?at=' + Date.now(), {{ cache: 'no-store' }});
+    if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
 
-  function imagemUrl(valor) {{
-    const url = String(valor || '').trim();
-    if (!url) return '';
-    if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
-    return '../../' + url.replace(/^[.\/]+/, '');
-  }}
+    const posts = await resposta.json();
+    if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
 
-  fetch('../../posts.json?_=' + Date.now(), {{ cache: 'no-store' }})
-    .then(function(resposta) {{
-      if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
-      return resposta.json();
-    }})
-    .then(function(posts) {{
-      if (!Array.isArray(posts)) return;
-      const recentes = posts.filter(function(post) {{
-        return post && String(post.id || '').trim() && String(post.id).trim() !== noticiaAtual;
-      }}).slice(0, 5);
+    const recentes = posts
+      .filter(post => post && String(post.id || '').trim() && String(post.id).trim() !== currentId)
+      .slice(0, 5);
 
-      const cards = recentes.map(function(post) {{
-        const id = String(post.id).trim();
-        const titulo = String(post.titulo || 'CavaloGameNews');
-        const fonte = urlFonte(post);
-        const destino = '../../noticia/' + encodeURIComponent(id) + '/';
-        const alvo = '';
-        return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
-          '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
-          '<div class="related-content">' +
-          '<div class="category">' + escapar(categoriaTexto(post.categoria)) + '</div>' +
-          '<h3>' + escapar(titulo) + '</h3>' +
-          '<div class="related-meta"><span class="related-author">Autor: ' + escapar(post.autor || 'Valdiney') + '</span>' +
-          '<time class="related-date">' + escapar(post.data || '') + '</time></div>' +
-          '</div></a>';
-      }}).join('');
+    const fragmento = document.createDocumentFragment();
 
-      if (cards) lista.innerHTML = cards;
-    }})
-    .catch(function(erro) {{
-      console.warn('A seção Últimas notícias permaneceu com a versão salva na página.', erro);
+    recentes.forEach(post => {{
+      const id = String(post.id).trim();
+      const titulo = String(post.titulo || 'CavaloGameNews');
+      const card = document.createElement('a');
+      card.className = 'related-card';
+      card.href = '../?noticia=' + encodeURIComponent(id);
+
+      const img = document.createElement('img');
+      img.src = imagemDaNoticia(post.imagem);
+      img.alt = titulo;
+      img.loading = 'lazy';
+      card.appendChild(img);
+
+      const conteudo = document.createElement('div');
+      conteudo.className = 'related-content';
+
+      const categoria = document.createElement('div');
+      categoria.className = 'category';
+      categoria.textContent = categoriaDaNoticia(post.categoria);
+      conteudo.appendChild(categoria);
+
+      const tituloElemento = document.createElement('h3');
+      tituloElemento.textContent = titulo;
+      conteudo.appendChild(tituloElemento);
+
+      const meta = document.createElement('div');
+      meta.className = 'related-meta';
+
+      const autor = document.createElement('span');
+      autor.className = 'related-author';
+      autor.textContent = 'Autor: ' + String(post.autor || 'Valdiney');
+
+      const data = document.createElement('time');
+      data.className = 'related-date';
+      data.textContent = String(post.data || '');
+
+      meta.appendChild(autor);
+      meta.appendChild(data);
+      conteudo.appendChild(meta);
+      card.appendChild(conteudo);
+      fragmento.appendChild(card);
     }});
+
+    list.replaceChildren(fragmento);
+  }} catch (erro) {{
+    console.warn('CavaloGameNews: mantendo a lista de notícias já gerada.', erro);
+  }}
 }})();
 </script>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
