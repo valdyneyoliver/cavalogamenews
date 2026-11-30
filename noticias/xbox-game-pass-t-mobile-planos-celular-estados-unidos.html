@@ -667,6 +667,73 @@ footer {
 })();
 </script>
 
+<script>
+(function() {
+  const lista = document.querySelector('.related-list');
+  if (!lista) return;
+
+  const noticiaAtual = "xbox-game-pass-t-mobile-planos-celular-estados-unidos";
+
+  function escapar(valor) {
+    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function(caractere) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[caractere];
+    });
+  }
+
+  function categoriaTexto(valor) {
+    if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
+    return String(valor || 'Notícia');
+  }
+
+  function urlFonte(post) {
+    for (const chave of ['link', 'fonte_url', 'url', 'fonte']) {
+      const valor = String(post[chave] || '').trim();
+      if (/^https?:\/\//i.test(valor)) return valor;
+    }
+    return '';
+  }
+
+  function imagemUrl(valor) {
+    const url = String(valor || '').trim();
+    if (!url) return '';
+    if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
+    return '../' + url.replace(/^[.\/]+/, '');
+  }
+
+  fetch('../posts.json?_=' + Date.now(), { cache: 'no-store' })
+    .then(function(resposta) {
+      if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
+      return resposta.json();
+    })
+    .then(function(posts) {
+      if (!Array.isArray(posts)) return;
+      const recentes = posts.filter(function(post) {
+        return post && String(post.id || '').trim() && String(post.id).trim() !== noticiaAtual;
+      }).slice(0, 5);
+
+      const cards = recentes.map(function(post) {
+        const id = String(post.id).trim();
+        const titulo = String(post.titulo || 'CavaloGameNews');
+        const fonte = urlFonte(post);
+        const destino = fonte || '../noticias/' + encodeURIComponent(id) + '.html';
+        const alvo = fonte ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
+          '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
+          '<div class="related-content">' +
+          '<div class="category">' + escapar(categoriaTexto(post.categoria)) + '</div>' +
+          '<h3>' + escapar(titulo) + '</h3>' +
+          '<div class="related-meta"><span class="related-author">Autor: ' + escapar(post.autor || 'Valdiney') + '</span>' +
+          '<time class="related-date">' + escapar(post.data || '') + '</time></div>' +
+          '</div></a>';
+      }).join('');
+
+      if (cards) lista.innerHTML = cards;
+    })
+    .catch(function(erro) {
+      console.warn('A seção Últimas notícias permaneceu com a versão salva na página.', erro);
+    });
+})();
+</script>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
