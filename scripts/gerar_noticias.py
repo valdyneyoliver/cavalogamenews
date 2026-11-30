@@ -2,7 +2,7 @@ import json
 import os
 import html
 import re
-from urllib.parse import urlparse, parse_qs, quote
+from urllib.parse import urlparse, parse_qs
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from xml.sax.saxutils import escape as xml_escape
@@ -342,8 +342,9 @@ for post in posts:
             related_data = str(related.get("data", ""))
             related_autor = str(related.get("autor", "Valdiney"))
             related_imagem_url = caminho_imagem_relacionada(related_imagem)
-            # Cards de notícias sempre abrem a notícia dentro da página inicial.
-            related_href = f"../?noticia={quote(related_id)}"
+            # Os cards de notícias relacionadas devem abrir a página individual
+            # do CavaloGameNews, e não o link externo da fonte.
+            related_href = f"../noticias/{related_id}.html"
             cards_html += f"""
 <a href="{escape_attr(related_href)}" class="related-card">
   <img src="{escape_attr(related_imagem_url)}" alt="{escape_attr(related_titulo)}" loading="lazy">
@@ -890,7 +891,7 @@ footer {{
       </div>
     </article>
 
-    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-news-id="{escape_attr(post_id)}">
+    <aside class="sidebar-card" aria-label="Últimas notícias">
       <h2 class="sidebar-title">Últimas notícias</h2>
       <div class="related-list">
         {related_html}
@@ -982,89 +983,70 @@ footer {{
 </script>
 
 <script>
-/* Atualiza somente a lista "Últimas notícias" com o posts.json mais recente.
-   Se a rede falhar, os cards já gerados continuam visíveis como alternativa. */
-(async function() {{
-  const aside = document.querySelector('.sidebar-card[aria-label="Últimas notícias"]');
-  if (!aside) return;
+(function() {{
+  const lista = document.querySelector('.related-list');
+  if (!lista) return;
 
-  const list = aside.querySelector('.related-list');
-  if (!list) return;
+  const noticiaAtual = {json.dumps(post_id)};
 
-  const currentId = aside.dataset.currentNewsId || '';
+  function escapar(valor) {{
+    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function(caractere) {{
+      return {{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }}[caractere];
+    }});
+  }}
 
-  function imagemDaNoticia(valor) {{
-    const imagem = String(valor || '').trim();
-    if (!imagem) return '';
-    if (/^(https?:|data:)/i.test(imagem) || imagem.startsWith('//') || imagem.startsWith('/')) return imagem;
-    if (imagem.startsWith('../')) return imagem;
-    return '../' + (imagem.startsWith('./') ? imagem.slice(2) : imagem);
-
-  function categoriaDaNoticia(valor) {{
+  function categoriaTexto(valor) {{
     if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
     return String(valor || 'Notícia');
   }}
 
-  try {{
-    const resposta = await fetch('../posts.json?at=' + Date.now(), {{ cache: 'no-store' }});
-    if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
-
-    const posts = await resposta.json();
-    if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
-
-    const recentes = posts
-      .filter(post => post && String(post.id || '').trim() && String(post.id).trim() !== currentId)
-      .slice(0, 5);
-
-    const fragmento = document.createDocumentFragment();
-
-    recentes.forEach(post => {{
-      const id = String(post.id).trim();
-      const titulo = String(post.titulo || 'CavaloGameNews');
-      const card = document.createElement('a');
-      card.className = 'related-card';
-      card.href = '../?noticia=' + encodeURIComponent(id);
-
-      const img = document.createElement('img');
-      img.src = imagemDaNoticia(post.imagem);
-      img.alt = titulo;
-      img.loading = 'lazy';
-      card.appendChild(img);
-
-      const conteudo = document.createElement('div');
-      conteudo.className = 'related-content';
-
-      const categoria = document.createElement('div');
-      categoria.className = 'category';
-      categoria.textContent = categoriaDaNoticia(post.categoria);
-      conteudo.appendChild(categoria);
-
-      const tituloElemento = document.createElement('h3');
-      tituloElemento.textContent = titulo;
-      conteudo.appendChild(tituloElemento);
-
-      const meta = document.createElement('div');
-      meta.className = 'related-meta';
-
-      const autor = document.createElement('span');
-      autor.className = 'related-author';
-      autor.textContent = 'Autor: ' + String(post.autor || 'Valdiney');
-
-      const data = document.createElement('time');
-      data.className = 'related-date';
-      data.textContent = String(post.data || '');
-
-      meta.appendChild(autor);
-      meta.appendChild(data);
-      conteudo.appendChild(meta);
-      card.appendChild(conteudo);
-      fragmento.appendChild(card);
-    }});
-
-    list.replaceChildren(fragmento);
-  }} catch (erro) {{
-    console.warn('CavaloGameNews: mantendo a lista de notícias já gerada.', erro);
+  function urlFonte(post) {{
+    for (const chave of ['link', 'fonte_url', 'url', 'fonte']) {{
+      const valor = String(post[chave] || '').trim();
+      if (/^https?:\/\//i.test(valor)) return valor;
+    }}
+    return '';
   }}
+
+  function imagemUrl(valor) {{
+    const url = String(valor || '').trim();
+    if (!url) return '';
+    if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
+    return '../' + url.replace(/^[.\/]+/, '');
+  }}
+
+  fetch('../posts.json?_=' + Date.now(), {{ cache: 'no-store' }})
+    .then(function(resposta) {{
+      if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
+      return resposta.json();
+    }})
+    .then(function(posts) {{
+      if (!Array.isArray(posts)) return;
+      const recentes = posts.filter(function(post) {{
+        return post && String(post.id || '').trim() && String(post.id).trim() !== noticiaAtual;
+      }}).slice(0, 5);
+
+      const cards = recentes.map(function(post) {{
+        const id = String(post.id).trim();
+        const titulo = String(post.titulo || 'CavaloGameNews');
+        const fonte = urlFonte(post);
+        const destino = fonte || '../noticias/' + encodeURIComponent(id) + '.html';
+        const alvo = fonte ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
+          '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
+          '<div class="related-content">' +
+          '<div class="category">' + escapar(categoriaTexto(post.categoria)) + '</div>' +
+          '<h3>' + escapar(titulo) + '</h3>' +
+          '<div class="related-meta"><span class="related-author">Autor: ' + escapar(post.autor || 'Valdiney') + '</span>' +
+          '<time class="related-date">' + escapar(post.data || '') + '</time></div>' +
+          '</div></a>';
+      }}).join('');
+
+      if (cards) lista.innerHTML = cards;
+    }})
+    .catch(function(erro) {{
+      console.warn('A seção Últimas notícias permaneceu com a versão salva na página.', erro);
+    }});
 }})();
 </script>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
