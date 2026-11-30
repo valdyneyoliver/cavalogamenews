@@ -280,6 +280,7 @@ h1 {
 .text p a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .text p a:hover { color: var(--accent-strong); }
 .texto-verde { color: var(--accent); font-weight: 800; }
+.paragrafo-titulo { display:block; color:var(--accent); font-weight:800; font-size:1.08em; margin:18px 0 8px; }
 .paragrafo-titulo {
   display: block;
   color: var(--accent);
@@ -318,6 +319,8 @@ h1 {
   transition: transform .18s ease, background .18s ease;
 }
 .back-button:hover { background: var(--accent-strong); transform: translateY(-2px); }
+.source-button { display: inline-flex; align-items: center; margin: 0 10px 12px 0; padding: 11px 16px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); font-weight: 800; text-decoration: none; }
+.source-button:hover { background: var(--accent); color: #06140d; }
 .sidebar-card { padding: 20px; position: sticky; top: 20px; }
 .sidebar-title {
   margin: 0 0 16px;
@@ -329,11 +332,11 @@ h1 {
 .sidebar-title::before { content: ""; display: inline-block; width: 4px; height: 19px; background: var(--accent); border-radius: 3px; margin-right: 9px; vertical-align: -3px; }
 .related-list { display: grid; gap: 14px; }
 .related-card {
-  display: grid;
-  grid-template-columns: 94px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -344,16 +347,19 @@ h1 {
 .related-card:hover { transform: translateY(-2px); border-color: var(--accent); }
 .related-card img {
   display: block;
-  width: 94px;
-  height: 78px;
+  width: 100%;
+  height: 170px;
   object-fit: cover;
-  border-radius: 7px;
+  border-radius: 9px 9px 0 0;
   background: var(--border);
 }
 .related-content { min-width: 0; }
-.related-content .category { font-size: 10px; margin: 0 0 3px; }
+.related-content .category { color: var(--accent) !important; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
 .related-date { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-.related-content h3 { font-size: 13px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.related-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; padding-top:7px; border-top:1px solid var(--border); color:var(--muted); font-size:10px; }
+.related-meta .related-date { margin:0; white-space:nowrap; }
+.related-content h3 { font-size: 16px; line-height: 1.3; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.related-author::before, .related-meta::before { content: none !important; display: none !important; }
 .more-news {
   margin-top: 30px;
   padding-top: 24px;
@@ -378,8 +384,8 @@ footer {
   .cover { width: calc(100% - 48px); margin: 20px 24px 24px; }
   .text { padding: 0 24px 24px; }
   .sidebar-card { padding: 15px; }
-  .related-card { grid-template-columns: 78px minmax(0, 1fr); gap: 9px; }
-  .related-card img { width: 78px; height: 68px; }
+  .related-card { display: flex; flex-direction: column; gap: 0; }
+  .related-card img { width: 100%; height: 170px; }
 }
 @media (max-width: 760px) {
   .header-inner { width: 92%; min-height: 0; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
@@ -405,8 +411,8 @@ footer {
   .text p { font-size: 16px; line-height: 1.8; margin-bottom: 19px; }
   .paragrafo-titulo { font-size: 19px; }
   .related-list { grid-template-columns: minmax(0, 1fr); }
-  .related-card { display: grid; grid-template-columns: 100px minmax(0, 1fr); }
-  .related-card img { width: 100px; height: 82px; border-radius: 0; }
+  .related-card { display: flex; flex-direction: column; }
+  .related-card img { width: 100%; height: 170px; border-radius: 9px 9px 0 0; }
   .more-news .related-grid { grid-template-columns: minmax(0, 1fr); }
   .more-news .related-card { display: grid; grid-template-columns: 105px minmax(0, 1fr); }
   .more-news .related-card img { width: 105px; height: 88px; }
@@ -474,7 +480,10 @@ footer {
       <div class="article-head">
         <div class="category">Xbox</div>
         <h1>Xbox Game Pass: veja os jogos que chegam em novembro de 2026</h1>
-        <div class="info">03/11/2026 · CavaloGameNews</div>
+        
+    <div class="info autor">Autor: Valdiney Oliver</div>
+    <div class="info data-publicacao">Em 30 de novembro de 2026 às 18:26</div>
+    
       </div>
       <img class="cover" src="https://xboxwire.thesourcemediaassets.com/sites/2/2026/11/XGP_ComingSoon031126_16x9_FBXTH_N_CW90_GBL_MGP_N_N_1_EN-US-bf9911f1a207d5282a2d-1536x864.jpg" alt="Xbox Game Pass: veja os jogos que chegam em novembro de 2026" fetchpriority="high">
       <div class="text">
@@ -489,133 +498,149 @@ footer {
 <p>─────────────</p>
 <p><span class="texto-verde">Próximos lançamentos</span></p>
 <p><span class="paragrafo-titulo">4 de novembro</span></p>
-<p><span class="paragrafo-titulo">[Vampire Crawlers: The Turbo Wildcard from Vampire Survivors](<a href="https://www.xbox.com/en-US/search?q=Vampire%20Crawlers)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Vampire%20Crawlers)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Vampire%20Crawlers" target="_blank" rel="noopener noreferrer">Vampire Crawlers: The Turbo Wildcard from Vampire Survivors</a></span></p>
 <p>Nuvem, Xbox Series X|S, dispositivos portáteis e PC. Chega ao Game Pass Premium, juntando-se aos planos Ultimate e PC Game Pass. Dos criadores de Vampire Survivors, o jogo mistura exploração de masmorras com cartas e combates por turnos.</p>
-<p><span class="paragrafo-titulo">[Void/Breaker](<a href="https://www.xbox.com/en-US/search?q=Void%20Breaker)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Void%20Breaker)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Void%20Breaker" target="_blank" rel="noopener noreferrer">Void/Breaker</a></span></p>
 <p>Nuvem, Xbox Series X|S e PC. Disponível nos planos Ultimate, Premium e PC Game Pass. O jogo chega à versão completa 1.0, trazendo uma experiência de tiro roguelite em que os jogadores precisam enfrentar máquinas controladas por uma inteligência artificial hostil.</p>
 <p><span class="paragrafo-titulo">5 de novembro</span></p>
-<p><span class="paragrafo-titulo">[Escape Academy 2: Back 2 School](<a href="https://www.xbox.com/en-US/search?q=Escape%20Academy%202%20Back%202%20School)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Escape%20Academy%202%20Back%202%20School)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Escape%20Academy%202%20Back%202%20School" target="_blank" rel="noopener noreferrer">Escape Academy 2: Back 2 School</a></span></p>
 <p>Nuvem, Xbox Series X|S, dispositivos portáteis e PC. Disponível nos planos Ultimate e PC Game Pass. O jogo expande a experiência de salas de fuga com uma proposta de mundo aberto e cooperativo online ou local para dois jogadores.</p>
-<p><span class="paragrafo-titulo">[Firefighting Simulator: Ignite](<a href="https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20Ignite)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20Ignite)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20Ignite" target="_blank" rel="noopener noreferrer">Firefighting Simulator: Ignite</a></span></p>
 <p>Nuvem, Xbox Series X|S e PC. Disponível nos planos Ultimate, Premium e PC Game Pass. Os jogadores assumem o papel de bombeiros e precisam enfrentar incêndios e situações perigosas, com possibilidade de jogar em equipe com até três amigos.</p>
-<p><span class="paragrafo-titulo">[MySims: Cozy Bundle](<a href="https://www.xbox.com/en-US/search?q=MySims%20Cozy%20Bundle)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=MySims%20Cozy%20Bundle)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=MySims%20Cozy%20Bundle" target="_blank" rel="noopener noreferrer">MySims: Cozy Bundle</a></span></p>
 <p>Nuvem, Console e PC. Disponível nos planos Ultimate e PC Game Pass. A coletânea reúne MySims e MySims Kingdom, permitindo construir, personalizar ambientes, conhecer personagens e explorar aventuras.</p>
 <p><span class="paragrafo-titulo">10 de novembro</span></p>
-<p><span class="paragrafo-titulo">[Football Manager 2027 Console](<a href="https://www.xbox.com/en-US/search?q=Football%20Manager%202027%20Console)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Football%20Manager%202027%20Console)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Football%20Manager%202027%20Console" target="_blank" rel="noopener noreferrer">Football Manager 2027 Console</a></span></p>
 <p>Nuvem, Xbox Series X|S e PC. Disponível nos planos Ultimate e PC Game Pass. Escolha seu clube, monte seu elenco e tome decisões para construir uma equipe vencedora.</p>
-<p><span class="paragrafo-titulo">[Warhammer Survivors](<a href="https://www.xbox.com/en-US/search?q=Warhammer%20Survivors)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Warhammer%20Survivors)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Warhammer%20Survivors" target="_blank" rel="noopener noreferrer">Warhammer Survivors</a></span></p>
 <p>Nuvem, Xbox Series X|S, dispositivos portáteis e PC. Disponível nos planos Ultimate e PC Game Pass. O jogo combina a ação de sobrevivência no estilo bullet heaven com personagens, inimigos e elementos do universo Warhammer.</p>
-<p><span class="paragrafo-titulo">[Tanuki: Pon’s Summer](<a href="https://www.xbox.com/en-US/search?q=Tanuki%20Pons%20Summer)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Tanuki%20Pons%20Summer)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Tanuki%20Pons%20Summer" target="_blank" rel="noopener noreferrer">Tanuki: Pon’s Summer</a></span></p>
 <p>Nuvem, Console e PC. Disponível nos planos Ultimate e PC Game Pass. Os jogadores controlam Pon, um tanuki que precisa entregar encomendas, ajudar moradores e reparar um santuário antes de um festival.</p>
 <p><span class="paragrafo-titulo">11 de novembro</span></p>
-<p><span class="paragrafo-titulo">[Hope in the City](<a href="https://www.xbox.com/en-US/search?q=Hope%20in%20the%20City)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Hope%20in%20the%20City)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Hope%20in%20the%20City" target="_blank" rel="noopener noreferrer">Hope in the City</a></span></p>
 <p>Nuvem, Xbox Series X|S e PC. Disponível nos planos Ultimate e PC Game Pass. Nesta aventura de mistério, os jogadores acompanham Hope Song em uma investigação envolvendo o desaparecimento de seus pais.</p>
-<p><span class="paragrafo-titulo">[Thronefall](<a href="https://www.xbox.com/en-US/search?q=Thronefall)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Thronefall)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Thronefall" target="_blank" rel="noopener noreferrer">Thronefall</a></span></p>
 <p>Nuvem, Xbox Series X|S, dispositivos portáteis e PC. Disponível nos planos Ultimate, Premium e PC Game Pass. O jogo mistura estratégia e construção de reinos, com gerenciamento durante o dia e defesa contra inimigos durante a noite.</p>
 <p><span class="paragrafo-titulo">12 de novembro</span></p>
-<p><span class="paragrafo-titulo">[John Carpenter’s Toxic Commando](<a href="https://www.xbox.com/en-US/search?q=John%20Carpenters%20Toxic%20Commando)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=John%20Carpenters%20Toxic%20Commando)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=John%20Carpenters%20Toxic%20Commando" target="_blank" rel="noopener noreferrer">John Carpenter’s Toxic Commando</a></span></p>
 <p>Nuvem, Xbox Series X|S e PC. Disponível nos planos Ultimate, Premium e PC Game Pass. Até quatro jogadores podem cooperar em uma aventura de ação e sobrevivência em um mundo dominado por zumbis.</p>
 <p><span class="paragrafo-titulo">17 de novembro</span></p>
-<p><span class="paragrafo-titulo">[Aphelion](<a href="https://www.xbox.com/en-US/search?q=Aphelion)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Aphelion)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Aphelion" target="_blank" rel="noopener noreferrer">Aphelion</a></span></p>
 <p>Nuvem, Xbox Series X|S, dispositivos portáteis e PC. Chega ao Game Pass Premium, juntando-se aos planos Ultimate e PC Game Pass. Desenvolvido pela DON&#x27;T NOD, o jogo acompanha dois astronautas em uma aventura de ficção científica em um planeta congelado.</p>
-<p><span class="paragrafo-titulo">[Paw Patrol: Dino World](<a href="https://www.xbox.com/en-US/search?q=Paw%20Patrol%20Dino%20World)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Paw%20Patrol%20Dino%20World)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Paw%20Patrol%20Dino%20World" target="_blank" rel="noopener noreferrer">Paw Patrol: Dino World</a></span></p>
 <p>Nuvem, Console e PC. Disponível nos planos Ultimate, Premium e PC Game Pass. Os jogadores exploram a Ilha dos Dinossauros, resgatam criaturas e utilizam as habilidades dos personagens da Patrulha Canina.</p>
 <p>─────────────</p>
 <p><span class="texto-verde">Novidades no Game Pass Essential</span></p>
 <p>Em 15 de novembro, os seguintes jogos serão adicionados à biblioteca do Game Pass Essential:</p>
-<p>- [Banjo-Kazooie](<a href="https://www.xbox.com/en-US/search?q=Banjo%20Kazooie)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Banjo%20Kazooie)</a> — Nuvem e Console.</p>
-<p>- [Banjo-Tooie](<a href="https://www.xbox.com/en-US/search?q=Banjo%20Tooie)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Banjo%20Tooie)</a> — Nuvem e Console.</p>
-<p>- [Banjo-Kazooie: Nuts &amp; Bolts](<a href="https://www.xbox.com/en-US/search?q=Banjo%20Kazooie%20Nuts%20and%20Bolts)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Banjo%20Kazooie%20Nuts%20and%20Bolts)</a> — Nuvem e Console.</p>
-<p>- [Gears of War: Judgment](<a href="https://www.xbox.com/en-US/search?q=Gears%20of%20War%20Judgment)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Gears%20of%20War%20Judgment)</a> — Nuvem e Console.</p>
-<p>- [Halo: Spartan Assault](<a href="https://www.xbox.com/en-US/search?q=Halo%20Spartan%20Assault)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Halo%20Spartan%20Assault)</a> — Nuvem, Console e PC.</p>
-<p>- [Perfect Dark](<a href="https://www.xbox.com/en-US/search?q=Perfect%20Dark)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Perfect%20Dark)</a> — Nuvem e Console.</p>
-<p>- [Viva Piñata](<a href="https://www.xbox.com/en-US/search?q=Viva%20Pinata)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Viva%20Pinata)</a> — Nuvem e Console.</p>
-<p>- [Viva Piñata: Trouble in Paradise](<a href="https://www.xbox.com/en-US/search?q=Viva%20Pinata%20Trouble%20in%20Paradise)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Viva%20Pinata%20Trouble%20in%20Paradise)</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Banjo%20Kazooie" target="_blank" rel="noopener noreferrer">Banjo-Kazooie</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Banjo%20Tooie" target="_blank" rel="noopener noreferrer">Banjo-Tooie</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Banjo%20Kazooie%20Nuts%20and%20Bolts" target="_blank" rel="noopener noreferrer">Banjo-Kazooie: Nuts &amp; Bolts</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Gears%20of%20War%20Judgment" target="_blank" rel="noopener noreferrer">Gears of War: Judgment</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Halo%20Spartan%20Assault" target="_blank" rel="noopener noreferrer">Halo: Spartan Assault</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Perfect%20Dark" target="_blank" rel="noopener noreferrer">Perfect Dark</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Viva%20Pinata" target="_blank" rel="noopener noreferrer">Viva Piñata</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Viva%20Pinata%20Trouble%20in%20Paradise" target="_blank" rel="noopener noreferrer">Viva Piñata: Trouble in Paradise</a> — Nuvem e Console.</p>
 <p>─────────────</p>
 <p><span class="texto-verde">Outros jogos e atualizações</span></p>
-<p><span class="paragrafo-titulo">[Gravhounds (Game Preview)](<a href="https://www.xbox.com/en-US/search?q=Gravhounds)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Gravhounds)</a></span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Gravhounds" target="_blank" rel="noopener noreferrer">Gravhounds (Game Preview)</a></span></p>
 <p>Disponível agora na Nuvem, Xbox Series X|S e PC, nos planos Ultimate e PC Game Pass. Os jogadores exploram um planeta perigoso, coletam recursos e enfrentam criaturas em uma experiência de ação e sobrevivência.</p>
-<p><span class="paragrafo-titulo">[League of Legends](<a href="https://www.leagueoflegends.com/pt-br/)" target="_blank" rel="noopener noreferrer">https://www.leagueoflegends.com/pt-br/)</a> — Atualização disponível</span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.leagueoflegends.com/pt-br/" target="_blank" rel="noopener noreferrer">League of Legends</a> — Atualização disponível</span></p>
 <p>No PC, o jogo recebe a temporada ARAM Mayhem: Journey to Stardom, com artistas e grupos do universo musical de League of Legends, além de missões e novos aprimoramentos.</p>
 <p>─────────────</p>
 <p><span class="texto-verde">Benefícios dentro dos jogos</span></p>
-<p><span class="paragrafo-titulo">[VALORANT](<a href="https://playvalorant.com/pt-br/)" target="_blank" rel="noopener noreferrer">https://playvalorant.com/pt-br/)</a> — Disponível agora</span></p>
+<p><span class="paragrafo-titulo"><a href="https://playvalorant.com/pt-br/" target="_blank" rel="noopener noreferrer">VALORANT</a> — Disponível agora</span></p>
 <p>Nos consoles e PC, assinantes dos planos Ultimate, Premium, Essential e PC Game Pass têm acesso aos agentes por meio dos benefícios do serviço. A novidade apresentada é Hush, uma agente chinesa que utiliza habilidades de telecinese.</p>
-<p><span class="paragrafo-titulo">[Microsoft Sudoku](<a href="https://www.xbox.com/en-US/search?q=Microsoft%20Sudoku)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Microsoft%20Sudoku)</a> — 10 de novembro</span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=Microsoft%20Sudoku" target="_blank" rel="noopener noreferrer">Microsoft Sudoku</a> — 10 de novembro</span></p>
 <p>No PC, assinantes dos planos Ultimate, Premium, Essential e PC Game Pass podem aproveitar o jogo sem anúncios, ganhar o dobro de XP em todos os modos e receber mais moedas nos desafios diários. Assinantes Ultimate também podem aproveitar os benefícios no celular.</p>
-<p><span class="paragrafo-titulo">[The First Descendant](<a href="https://www.xbox.com/en-US/search?q=The%20First%20Descendant)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=The%20First%20Descendant)</a> — 17 de novembro</span></p>
+<p><span class="paragrafo-titulo"><a href="https://www.xbox.com/en-US/search?q=The%20First%20Descendant" target="_blank" rel="noopener noreferrer">The First Descendant</a> — 17 de novembro</span></p>
 <p>O jogo recebe o pacote Legacy, relacionado à Temporada 4, Episódio 2. O conteúdo inclui um acessório para as costas, spray, pinturas e recursos para ajudar na progressão.</p>
 <p>─────────────</p>
 <p><span class="texto-verde">Jogos que deixarão o Game Pass em 15 de novembro</span></p>
 <p>A Microsoft também confirmou que 13 jogos deixarão a biblioteca do serviço nesta data:</p>
-<p>- [1000xRESIST](<a href="https://www.xbox.com/en-US/search?q=1000xRESIST)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=1000xRESIST)</a> — Nuvem, Console e PC.</p>
-<p>- [Barbie Horse Trails](<a href="https://www.xbox.com/en-US/search?q=Barbie%20Horse%20Trails)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Barbie%20Horse%20Trails)</a> — Nuvem, Console e PC.</p>
-<p>- [DRAGON BALL XENOVERSE 2](<a href="https://www.xbox.com/en-US/search?q=Dragon%20Ball%20Xenoverse%202)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Dragon%20Ball%20Xenoverse%202)</a> — Nuvem, Console e PC.</p>
-<p>- [Firefighting Simulator: The Squad](<a href="https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20The%20Squad)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20The%20Squad)</a> — Nuvem, Console e PC.</p>
-<p>- [GoldenEye 007](<a href="https://www.xbox.com/en-US/search?q=GoldenEye%20007)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=GoldenEye%20007)</a> — Nuvem e Console.</p>
-<p>- [Great God Grove](<a href="https://www.xbox.com/en-US/search?q=Great%20God%20Grove)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Great%20God%20Grove)</a> — Nuvem, Console e PC.</p>
-<p>- [Moonlighter](<a href="https://www.xbox.com/en-US/search?q=Moonlighter)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Moonlighter)</a> — Nuvem, Console e PC.</p>
-<p>- [Pigeon Simulator](<a href="https://www.xbox.com/en-US/search?q=Pigeon%20Simulator)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Pigeon%20Simulator)</a> — Nuvem, Console e PC.</p>
-<p>- [Police Simulator: Patrol Officers](<a href="https://www.xbox.com/en-US/search?q=Police%20Simulator%20Patrol%20Officers)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Police%20Simulator%20Patrol%20Officers)</a> — Nuvem, Console e PC.</p>
-<p>- [Relic Hunters Legend](<a href="https://www.xbox.com/en-US/search?q=Relic%20Hunters%20Legend)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Relic%20Hunters%20Legend)</a> — Nuvem, Console e PC.</p>
-<p>- [Total Chaos](<a href="https://www.xbox.com/en-US/search?q=Total%20Chaos)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Total%20Chaos)</a> — Nuvem, Console e PC.</p>
-<p>- [Winter Burrow](<a href="https://www.xbox.com/en-US/search?q=Winter%20Burrow)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Winter%20Burrow)</a> — Nuvem, Console e PC.</p>
-<p>- [Wreckfest](<a href="https://www.xbox.com/en-US/search?q=Wreckfest)" target="_blank" rel="noopener noreferrer">https://www.xbox.com/en-US/search?q=Wreckfest)</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=1000xRESIST" target="_blank" rel="noopener noreferrer">1000xRESIST</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Barbie%20Horse%20Trails" target="_blank" rel="noopener noreferrer">Barbie Horse Trails</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Dragon%20Ball%20Xenoverse%202" target="_blank" rel="noopener noreferrer">DRAGON BALL XENOVERSE 2</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Firefighting%20Simulator%20The%20Squad" target="_blank" rel="noopener noreferrer">Firefighting Simulator: The Squad</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=GoldenEye%20007" target="_blank" rel="noopener noreferrer">GoldenEye 007</a> — Nuvem e Console.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Great%20God%20Grove" target="_blank" rel="noopener noreferrer">Great God Grove</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Moonlighter" target="_blank" rel="noopener noreferrer">Moonlighter</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Pigeon%20Simulator" target="_blank" rel="noopener noreferrer">Pigeon Simulator</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Police%20Simulator%20Patrol%20Officers" target="_blank" rel="noopener noreferrer">Police Simulator: Patrol Officers</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Relic%20Hunters%20Legend" target="_blank" rel="noopener noreferrer">Relic Hunters Legend</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Total%20Chaos" target="_blank" rel="noopener noreferrer">Total Chaos</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Winter%20Burrow" target="_blank" rel="noopener noreferrer">Winter Burrow</a> — Nuvem, Console e PC.</p>
+<p>- <a href="https://www.xbox.com/en-US/search?q=Wreckfest" target="_blank" rel="noopener noreferrer">Wreckfest</a> — Nuvem, Console e PC.</p>
 <p>─────────────</p>
 <p><span class="texto-verde">Fonte oficial</span></p>
-<p><span class="texto-verde">[Xbox Wire — Jogos chegando ao Game Pass em novembro de 2026](<a href="https://news.xbox.com/en-us/2026/11/03/xbox-game-pass-november-2026-wave-1/)" target="_blank" rel="noopener noreferrer">https://news.xbox.com/en-us/2026/11/03/xbox-game-pass-november-2026-wave-1/)</a></span></p>
+<p><span class="texto-verde"><a href="https://news.xbox.com/en-us/2026/11/03/xbox-game-pass-november-2026-wave-1/" target="_blank" rel="noopener noreferrer">Xbox Wire — Jogos chegando ao Game Pass em novembro de 2026</a></span></p>
 
+        
         
         <a class="back-button" href="../index.html">← Voltar para as notícias</a>
       </div>
     </article>
 
-    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-post-id="xbox-game-pass-novembro-2026-wave-1-lista-completa">
+    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-news-id="xbox-game-pass-novembro-2026-wave-1-lista-completa">
       <h2 class="sidebar-title">Últimas notícias</h2>
       <div class="related-list">
         
-<a href="../noticias/arc-raiders-retorno-permanente-pve-ceasefire.html" class="related-card">
+<a href="../?noticia=arc-raiders-retorno-permanente-pve-ceasefire" class="related-card">
   <img src="https://pbs.twimg.com/media/HYZMZxcXYAAloOL?format=jpg&amp;name=large" alt="ARC Raiders anuncia retorno permanente do PvE com nova condição de mapa Ceasefire" loading="lazy">
   <div class="related-content">
-    <div class="category">[&#x27;Notícias&#x27;, &#x27;Game&#x27;]</div>
-    <div class="related-date">30/11/2026</div>
+    <div class="category">Notícias · Game</div>
     <h3>ARC Raiders anuncia retorno permanente do PvE com nova condição de mapa Ceasefire</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">30/11/2026</time>
+    </div>
   </div>
 </a>
 
-<a href="../noticias/bethesda-novo-logotipo-permanente-animacao-futuros-jogos.html" class="related-card">
+<a href="../?noticia=bethesda-novo-logotipo-permanente-animacao-futuros-jogos" class="related-card">
   <img src="https://pbs.twimg.com/media/HYXrn2RXMAATQSV?format=jpg&amp;name=medium" alt="Bethesda confirma novo logotipo permanente e animação nos futuros jogos" loading="lazy">
   <div class="related-content">
-    <div class="category">[&#x27;Notícias&#x27;, &#x27;Game&#x27;]</div>
-    <div class="related-date">30/11/2026</div>
+    <div class="category">Notícias · Game</div>
     <h3>Bethesda confirma novo logotipo permanente e animação nos futuros jogos</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">30/11/2026</time>
+    </div>
   </div>
 </a>
 
-<a href="../noticias/gears-of-war-e-day-season-2-legacy-personagens-mapas-wingman.html" class="related-card">
+<a href="../?noticia=gears-of-war-e-day-season-2-legacy-personagens-mapas-wingman" class="related-card">
   <img src="https://pbs.twimg.com/media/HYY4V9bWwAIVScG?format=jpg&amp;name=medium" alt="Gears of War: E-Day anuncia Season 2: Legacy com personagens clássicos, mapas e modo Wingman" loading="lazy">
   <div class="related-content">
-    <div class="category">[&#x27;Notícias&#x27;, &#x27;Game&#x27;, &#x27;Pc&#x27;, &#x27;Xbox&#x27;]</div>
-    <div class="related-date">30/11/2026</div>
+    <div class="category">Notícias · Game · Pc · Xbox</div>
     <h3>Gears of War: E-Day anuncia Season 2: Legacy com personagens clássicos, mapas e modo Wingman</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">30/11/2026</time>
+    </div>
   </div>
 </a>
 
-<a href="../noticias/jurassic-world-evolution-3-sanctuary-expansion.html" class="related-card">
+<a href="../?noticia=jurassic-world-evolution-3-sanctuary-expansion" class="related-card">
   <img src="https://img.youtube.com/vi/fC-FgGC5dmU/maxresdefault.jpg" alt="Jurassic World Evolution 3: Sanctuary Expansion chega em 8 de dezembro com nova campanha e sete espécies" loading="lazy">
   <div class="related-content">
-    <div class="category">[&#x27;Game&#x27;, &#x27;PC&#x27;, &#x27;PlayStation&#x27;, &#x27;Xbox&#x27;]</div>
-    <div class="related-date">30/11/2026</div>
+    <div class="category">Game · PC · PlayStation · Xbox</div>
     <h3>Jurassic World Evolution 3: Sanctuary Expansion chega em 8 de dezembro com nova campanha e sete espécies</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">30/11/2026</time>
+    </div>
   </div>
 </a>
 
-<a href="../noticias/gta-6-atualizacao-1-003-centenas-correcoes.html" class="related-card">
+<a href="../?noticia=gta-6-atualizacao-1-003-centenas-correcoes" class="related-card">
   <img src="https://www.rockstargames.com/VI/_next/static/media/Jason_Duval_18.000.jk1plncsr.jpg?akim=1&amp;imdensity=1&amp;imwidth=3840" alt="GTA 6 recebe atualização 1.003 com centenas de correções; confira as novidades" loading="lazy">
   <div class="related-content">
-    <div class="category">[&#x27;Notícias&#x27;, &#x27;Game&#x27;, &#x27;PlayStation&#x27;, &#x27;Xbox&#x27;]</div>
-    <div class="related-date">30/11/2026</div>
+    <div class="category">Notícias · Game · PlayStation · Xbox</div>
     <h3>GTA 6 recebe atualização 1.003 com centenas de correções; confira as novidades</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">30/11/2026</time>
+    </div>
   </div>
 </a>
 
@@ -625,7 +650,10 @@ footer {
 
 </main>
 
-<footer>© 2026 CavaloGameNews — Todos os direitos reservados.</footer>
+<footer>
+    © 2026 CavaloGameNews — Todos os direitos reservados. |
+    <a href="../politica-de-privacidade.html">Política de Privacidade</a>
+</footer>
 
 <script>
 (function() {
@@ -704,49 +732,91 @@ footer {
 </script>
 
 <script>
-(async function atualizarUltimasNoticias() {
-  const lista = document.querySelector('.sidebar-card .related-list');
-  const lateral = document.querySelector('.sidebar-card[data-current-post-id]');
-  if (!lista || !lateral) return;
-  const atualId = lateral.dataset.currentPostId || '';
-  const normalizarImagem = (valor) => {
-    const src = String(valor || '').trim();
-    if (!src) return '';
-    if (/^(https?:)?\/\//i.test(src) || src.startsWith('/') || src.startsWith('data:')) return src;
-    return '../' + src.replace(/^\.\//, '');
-  };
-  const texto = (valor) => Array.isArray(valor) ? valor.join(' · ') : String(valor || '');
+/* Atualiza somente a lista "Últimas notícias" com o posts.json mais recente.
+   Se a rede falhar, os cards já gerados continuam visíveis como alternativa. */
+(async function() {
+  const aside = document.querySelector('.sidebar-card[aria-label="Últimas notícias"]');
+  if (!aside) return;
+
+  const list = aside.querySelector('.related-list');
+  if (!list) return;
+
+  const currentId = aside.dataset.currentNewsId || '';
+
+  function imagemDaNoticia(valor) {
+    const imagem = String(valor || '').trim();
+    if (!imagem) return '';
+    if (/^(https?:|data:)/i.test(imagem) || imagem.startsWith('//') || imagem.startsWith('/')) return imagem;
+    if (imagem.startsWith('../')) return imagem;
+    return '../' + (imagem.startsWith('./') ? imagem.slice(2) : imagem);
+
+  function categoriaDaNoticia(valor) {
+    if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
+    return String(valor || 'Notícia');
+  }
+
   try {
-    const resposta = await fetch('../posts.json?atualizacao=' + Date.now(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } });
-    if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+    const resposta = await fetch('../posts.json?at=' + Date.now(), { cache: 'no-store' });
+    if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
+
     const posts = await resposta.json();
     if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
-    const recentes = posts.filter(post => post && String(post.id || '').trim() !== atualId).slice(0, 5);
+
+    const recentes = posts
+      .filter(post => post && String(post.id || '').trim() && String(post.id).trim() !== currentId)
+      .slice(0, 5);
+
     const fragmento = document.createDocumentFragment();
+
     recentes.forEach(post => {
-      const id = String(post.id || '').trim();
-      if (!id) return;
+      const id = String(post.id).trim();
       const titulo = String(post.titulo || 'CavaloGameNews');
       const card = document.createElement('a');
       card.className = 'related-card';
-      card.href = '../noticias/' + encodeURIComponent(id) + '.html';
-      const imagem = normalizarImagem(post.imagem);
-      if (imagem) {
-        const img = document.createElement('img');
-        img.src = imagem; img.alt = titulo; img.loading = 'lazy';
-        card.appendChild(img);
-      }
-      const conteudo = document.createElement('div'); conteudo.className = 'related-content';
-      const categoria = document.createElement('div'); categoria.className = 'category'; categoria.textContent = texto(post.categoria) || 'Notícia';
-      const data = document.createElement('div'); data.className = 'related-date'; data.textContent = String(post.data || '');
-      const tituloEl = document.createElement('h3'); tituloEl.textContent = titulo;
-      conteudo.append(categoria, data, tituloEl); card.appendChild(conteudo); fragmento.appendChild(card);
+      card.href = '../?noticia=' + encodeURIComponent(id);
+
+      const img = document.createElement('img');
+      img.src = imagemDaNoticia(post.imagem);
+      img.alt = titulo;
+      img.loading = 'lazy';
+      card.appendChild(img);
+
+      const conteudo = document.createElement('div');
+      conteudo.className = 'related-content';
+
+      const categoria = document.createElement('div');
+      categoria.className = 'category';
+      categoria.textContent = categoriaDaNoticia(post.categoria);
+      conteudo.appendChild(categoria);
+
+      const tituloElemento = document.createElement('h3');
+      tituloElemento.textContent = titulo;
+      conteudo.appendChild(tituloElemento);
+
+      const meta = document.createElement('div');
+      meta.className = 'related-meta';
+
+      const autor = document.createElement('span');
+      autor.className = 'related-author';
+      autor.textContent = 'Autor: ' + String(post.autor || 'Valdiney');
+
+      const data = document.createElement('time');
+      data.className = 'related-date';
+      data.textContent = String(post.data || '');
+
+      meta.appendChild(autor);
+      meta.appendChild(data);
+      conteudo.appendChild(meta);
+      card.appendChild(conteudo);
+      fragmento.appendChild(card);
     });
-    lista.replaceChildren(fragmento);
-  } catch (erro) { console.warn('Não foi possível atualizar Últimas notícias:', erro); }
+
+    list.replaceChildren(fragmento);
+  } catch (erro) {
+    console.warn('CavaloGameNews: mantendo a lista de notícias já gerada.', erro);
+  }
 })();
 </script>
-
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
