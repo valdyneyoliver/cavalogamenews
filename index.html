@@ -4116,22 +4116,15 @@ releaseFilters.forEach(botao => {
 ===================================================== */
 
 function linkDaNoticia(post) {
-  // Se o posts.json tiver um link http/https, abre diretamente a fonte original.
-  // Se estiver vazio, ausente ou inválido, abre a página interna do CavaloGameNews.
-  const linkOriginal = String(post?.link ?? "").trim();
+  // Abre a página individual do CavaloGameNews usando URL limpa.
+  // Exemplo: /noticia/id-da-noticia/
+  const id = String(post?.id ?? "").trim();
 
-  if (linkOriginal) {
-    try {
-      const url = new URL(linkOriginal);
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        return url.href;
-      }
-    } catch (erro) {
-      // Link inválido: usa a página interna abaixo.
-    }
+  if (!id) {
+    return "/";
   }
 
-  return "noticias/" + encodeURIComponent(String(post?.id ?? "")) + ".html";
+  return "/noticia/" + encodeURIComponent(id) + "/";
 }
 
 
