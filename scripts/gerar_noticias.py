@@ -671,14 +671,6 @@ h1 {{
   background: var(--surface-2);
 }}
 .text {{ padding: 0 30px 30px; overflow-wrap: anywhere; }}
-
-/* Fonte aplicada somente ao título e ao conteúdo da notícia. */
-.article-head h1,
-.text,
-.text * {{
-  font-family: Arial, Helvetica, sans-serif;
-}}
-
 .text p {{
   margin: 0 0 22px;
   color: var(--text);
