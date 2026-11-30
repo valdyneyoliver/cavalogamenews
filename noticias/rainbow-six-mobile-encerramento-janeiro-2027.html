@@ -423,7 +423,7 @@ footer {
 }
 </style>
 </head>
-<body>
+<body data-current-post-id="rainbow-six-mobile-encerramento-janeiro-2027">
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="../index.html" aria-label="CavaloGameNews - página inicial">
@@ -663,72 +663,83 @@ footer {
 </script>
 
 <script>
+// Atualiza a lista lateral com o posts.json mais recente, inclusive em páginas antigas.
 (function() {
-  const lista = document.querySelector('.related-list');
-  if (!lista) return;
+  const list = document.querySelector('.sidebar-card .related-list');
+  if (!list) return;
 
-  const noticiaAtual = "rainbow-six-mobile-encerramento-janeiro-2027";
+  const currentId = document.body.getAttribute('data-current-post-id') || '';
+  const esc = (value) => String(value ?? '');
+  const safeImage = (value) => {
+    const src = esc(value).trim();
+    if (!src) return '../img/logo.png';
+    if (/^(https?:)?\/\//i.test(src) || src.startsWith('/')) return src;
+    return '../' + src.replace(/^\.\//, '');
+  };
+  const categoryText = (value) => Array.isArray(value)
+    ? value.join(' · ')
+    : esc(value || 'Notícia');
 
-  function escapar(valor) {
-    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function(caractere) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[caractere];
-    });
-  }
+  function makeCard(post) {
+    const id = esc(post.id).trim();
+    if (!id) return null;
 
-  function categoriaTexto(valor) {
-    if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
-    return String(valor || 'Notícia');
-  }
-
-  function urlFonte(post) {
-    for (const chave of ['link', 'fonte_url', 'url', 'fonte']) {
-      const valor = String(post[chave] || '').trim();
-      if (/^https?:\/\//i.test(valor)) return valor;
+    const card = document.createElement('a');
+    const source = esc(post.link || post.fonte_url || post.url || '').trim();
+    card.className = 'related-card';
+    card.href = source.startsWith('http://') || source.startsWith('https://')
+      ? source : '../noticias/' + encodeURIComponent(id) + '.html';
+    if (card.href === source) {
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
     }
-    return '';
+
+    const img = document.createElement('img');
+    img.src = safeImage(post.imagem);
+    img.alt = esc(post.titulo || 'Notícia');
+    img.loading = 'lazy';
+
+    const content = document.createElement('div');
+    content.className = 'related-content';
+    const category = document.createElement('div');
+    category.className = 'category';
+    category.textContent = categoryText(post.categoria);
+    const title = document.createElement('h3');
+    title.textContent = esc(post.titulo || 'CavaloGameNews');
+    const meta = document.createElement('div');
+    meta.className = 'related-meta';
+    const author = document.createElement('span');
+    author.className = 'related-author';
+    author.textContent = 'Autor: ' + esc(post.autor || 'Valdiney Oliver');
+    const date = document.createElement('time');
+    date.className = 'related-date';
+    date.textContent = esc(post.data || '');
+
+    meta.append(author, date);
+    content.append(category, title, meta);
+    card.append(img, content);
+    return card;
   }
 
-  function imagemUrl(valor) {
-    const url = String(valor || '').trim();
-    if (!url) return '';
-    if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
-    return '../' + url.replace(/^[.\/]+/, '');
-  }
-
-  fetch('../posts.json?_=' + Date.now(), { cache: 'no-store' })
-    .then(function(resposta) {
-      if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
-      return resposta.json();
+  fetch('../posts.json?at=' + Date.now(), { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw new Error('Não foi possível carregar posts.json');
+      return response.json();
     })
-    .then(function(posts) {
+    .then(posts => {
       if (!Array.isArray(posts)) return;
-      const recentes = posts.filter(function(post) {
-        return post && String(post.id || '').trim() && String(post.id).trim() !== noticiaAtual;
-      }).slice(0, 5);
-
-      const cards = recentes.map(function(post) {
-        const id = String(post.id).trim();
-        const titulo = String(post.titulo || 'CavaloGameNews');
-        const fonte = urlFonte(post);
-        const destino = fonte || '../noticias/' + encodeURIComponent(id) + '.html';
-        const alvo = fonte ? ' target="_blank" rel="noopener noreferrer"' : '';
-        return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
-          '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
-          '<div class="related-content">' +
-          '<div class="category">' + escapar(categoriaTexto(post.categoria)) + '</div>' +
-          '<h3>' + escapar(titulo) + '</h3>' +
-          '<div class="related-meta"><span class="related-author">Autor: ' + escapar(post.autor || 'Valdiney') + '</span>' +
-          '<time class="related-date">' + escapar(post.data || '') + '</time></div>' +
-          '</div></a>';
-      }).join('');
-
-      if (cards) lista.innerHTML = cards;
+      const latest = posts.filter(post => esc(post.id).trim() !== currentId).slice(0, 5);
+      const fragment = document.createDocumentFragment();
+      latest.forEach(post => {
+        const card = makeCard(post);
+        if (card) fragment.appendChild(card);
+      });
+      list.replaceChildren(fragment);
     })
-    .catch(function(erro) {
-      console.warn('A seção Últimas notícias permaneceu com a versão salva na página.', erro);
-    });
+    .catch(error => console.warn('CavaloGameNews: lista de últimas notícias não atualizada.', error));
 })();
 </script>
+
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
