@@ -12,10 +12,10 @@ from xml.sax.saxutils import escape as xml_escape
 # =========================================================
 BASE_URL = "https://cavalogamenews.com.br"
 POSTS_FILE = "posts.json"
-NEWS_DIR = "noticias"
+NEWS_DIR = "noticia"
 SITEMAP_FILE = "sitemap.xml"
-LOGO_PATH = "../img/logo.png"
-FAVICON_PATH = "../img/logo_cavalo.png"
+LOGO_PATH = "../../img/logo.png"
+FAVICON_PATH = "../../img/logo_cavalo.png"
 
 with open(POSTS_FILE, "r", encoding="utf-8") as f:
     posts = json.load(f)
@@ -77,7 +77,7 @@ def gerar_videos(post):
                 videos_html += f"""
 <div class="video-container">
   <video controls preload="metadata">
-    <source src="../{video_url}" type="video/mp4">
+    <source src="../../{video_url}" type="video/mp4">
     Seu navegador não suporta vídeo HTML5.
   </video>
 </div>
@@ -143,7 +143,7 @@ def url_fonte(post):
 
 
 def caminho_imagem_relacionada(value):
-    """Mantém URLs externas intactas e ajusta apenas caminhos locais para /noticias/."""
+    """Mantém URLs externas intactas e ajusta caminhos locais para as páginas em /noticia/ID/."""
     value = str(value or "").strip()
     if not value:
         return ""
@@ -151,7 +151,7 @@ def caminho_imagem_relacionada(value):
         return value
     if value.startswith("/"):
         return value
-    return "../" + value.lstrip("./")
+    return "../../" + value.lstrip("./")
 
 
 def formatar_data_publicacao(data_hora):
@@ -228,7 +228,7 @@ def renderizar_conteudo(post):
                 conteudo_html += f"""
 <div class="video-container">
   <video controls preload="metadata">
-    <source src="../{escape_attr(url)}" type="video/mp4">
+    <source src="../../{escape_attr(url)}" type="video/mp4">
     Seu navegador não suporta vídeo HTML5.
   </video>
 </div>
@@ -309,7 +309,7 @@ for post in posts:
     categoria = html.escape(categoria_texto)
     data = html.escape(data_texto)
 
-    news_url = f"{BASE_URL}/noticias/{post_id}.html"
+    news_url = f"{BASE_URL}/noticia/{post_id}/"
     generated_news_urls.append(news_url)
     conteudo_html = renderizar_conteudo(post)
     videos_html = gerar_videos(post)
@@ -344,7 +344,7 @@ for post in posts:
             related_imagem_url = caminho_imagem_relacionada(related_imagem)
             # Os cards de notícias relacionadas devem abrir a página individual
             # do CavaloGameNews, e não o link externo da fonte.
-            related_href = f"../noticias/{related_id}.html"
+            related_href = f"../../noticia/{related_id}/"
             cards_html += f"""
 <a href="{escape_attr(related_href)}" class="related-card">
   <img src="{escape_attr(related_imagem_url)}" alt="{escape_attr(related_titulo)}" loading="lazy">
@@ -368,7 +368,8 @@ for post in posts:
     autor_texto = str(post.get("autor") or "Valdiney Oliver").strip()
     autor_html = html.escape(autor_texto)
 
-    caminho = os.path.join(NEWS_DIR, f"{post_id}.html")
+    caminho = os.path.join(NEWS_DIR, post_id, "index.html")
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
 
     # Mantém o horário que já estava publicado; se a página antiga não tinha
     # horário, acrescenta o horário atual de Fortaleza durante esta atualização.
@@ -826,11 +827,11 @@ footer {{
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="../index.html" aria-label="CavaloGameNews - página inicial">
+    <a class="brand" href="../../index.html" aria-label="CavaloGameNews - página inicial">
       <img src="{LOGO_PATH}" alt="CavaloGameNews">
     </a>
     <div class="header-actions">
-  <a class="home-button" href="../index.html">← Página inicial</a>
+  <a class="home-button" href="../../index.html">← Página inicial</a>
 
   <button class="support-button" id="supportButton" type="button">
     💚 Apoie
@@ -874,7 +875,7 @@ footer {{
 </div>
 
 <main class="page-wrap">
-  <div class="breadcrumbs"><a href="../index.html">Início</a> / {categoria}</div>
+  <div class="breadcrumbs"><a href="../../index.html">Início</a> / {categoria}</div>
   <div class="layout">
     <article class="article-card">
       <div class="article-head">
@@ -887,7 +888,7 @@ footer {{
         {conteudo_html}
         {videos_html}
         {fonte_html}
-        <a class="back-button" href="../index.html">← Voltar para as notícias</a>
+        <a class="back-button" href="../../index.html">← Voltar para as notícias</a>
       </div>
     </article>
 
@@ -903,7 +904,7 @@ footer {{
 
 <footer>
     © 2026 CavaloGameNews — Todos os direitos reservados. |
-    <a href="../politica-de-privacidade.html">Política de Privacidade</a>
+    <a href="../../politica-de-privacidade.html">Política de Privacidade</a>
 </footer>
 
 <script>
@@ -1012,10 +1013,10 @@ footer {{
     const url = String(valor || '').trim();
     if (!url) return '';
     if (/^(https?:|data:|\/\/|\/)/i.test(url)) return url;
-    return '../' + url.replace(/^[.\/]+/, '');
+    return '../../' + url.replace(/^[.\/]+/, '');
   }}
 
-  fetch('../posts.json?_=' + Date.now(), {{ cache: 'no-store' }})
+  fetch('../../posts.json?_=' + Date.now(), {{ cache: 'no-store' }})
     .then(function(resposta) {{
       if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
       return resposta.json();
@@ -1030,8 +1031,8 @@ footer {{
         const id = String(post.id).trim();
         const titulo = String(post.titulo || 'CavaloGameNews');
         const fonte = urlFonte(post);
-        const destino = fonte || '../noticias/' + encodeURIComponent(id) + '.html';
-        const alvo = fonte ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const destino = '../../noticia/' + encodeURIComponent(id) + '/';
+        const alvo = '';
         return '<a href="' + escapar(destino) + '" class="related-card"' + alvo + '>' +
           '<img src="' + escapar(imagemUrl(post.imagem)) + '" alt="' + escapar(titulo) + '" loading="lazy">' +
           '<div class="related-content">' +
