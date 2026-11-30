@@ -3,8 +3,7 @@ import os
 import html
 import re
 from urllib.parse import urlparse, parse_qs
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 from xml.sax.saxutils import escape as xml_escape
 
 # =========================================================
@@ -116,55 +115,6 @@ def escape_attr(value):
     return html.escape(str(value or ""), quote=True)
 
 
-def formatar_categoria(value):
-    """Aceita categoria como texto ou lista, sem exibir colchetes/aspas."""
-    if isinstance(value, (list, tuple, set)):
-        itens = [str(item).strip() for item in value if str(item).strip()]
-        return " · ".join(itens) if itens else "Notícia"
-    texto = str(value or "Notícia").strip()
-    # Compatibilidade caso a categoria tenha sido salva como texto de lista.
-    if texto.startswith("[") and texto.endswith("]"):
-        try:
-            convertido = json.loads(texto.replace("'", '"'))
-            if isinstance(convertido, list):
-                return " · ".join(str(item).strip() for item in convertido if str(item).strip())
-        except Exception:
-            pass
-    return texto or "Notícia"
-
-
-def url_fonte(post):
-    """Retorna somente uma URL explícita de fonte, sem tentar adivinhar."""
-    for chave in ("link", "fonte_url", "url", "fonte"):
-        valor = str(post.get(chave, "") or "").strip()
-        if valor.startswith(("https://", "http://")):
-            return valor
-    return ""
-
-
-def caminho_imagem_relacionada(value):
-    """Mantém URLs externas intactas e ajusta apenas caminhos locais para /noticias/."""
-    value = str(value or "").strip()
-    if not value:
-        return ""
-    if value.startswith(("https://", "http://", "data:", "//")):
-        return value
-    if value.startswith("/"):
-        return value
-    return "../" + value.lstrip("./")
-
-
-def formatar_data_publicacao(data_hora):
-    meses = [
-        "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-        "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
-    ]
-    return (
-        f"Em {data_hora.day} de {meses[data_hora.month - 1]} de "
-        f"{data_hora.year} às {data_hora:%H:%M}"
-    )
-
-
 def renderizar_conteudo(post):
     paragrafos = post.get("conteudo")
     if not isinstance(paragrafos, list):
@@ -249,37 +199,11 @@ def renderizar_conteudo(post):
             texto,
             flags=re.IGNORECASE
         )
-
-        links_personalizados = []
-
-        def guardar_link(match):
-            nome = match.group(1)
-            url = html.unescape(match.group(2))
-
-            link = (
-                f'<a href="{html.escape(url, quote=True)}" '
-                f'target="_blank" rel="noopener noreferrer">{nome}</a>'
-            )
-
-            marcador = f"MARCADORLINK{len(links_personalizados)}FIM"
-            links_personalizados.append((marcador, link))
-            return marcador
-
-        texto = re.sub(
-            r'\[([^\]]+)\]\((https?://[^\s)]+)\)',
-            guardar_link,
-            texto
-        )
-
         texto = re.sub(
             r'(https?://[^\s<]+)',
             r'<a href="\1" target="_blank" rel="noopener noreferrer">\1</a>',
             texto
         )
-
-        for marcador, link in links_personalizados:
-            texto = texto.replace(marcador, link)
-
         conteudo_html += f"<p>{texto}</p>\n"
 
         if x_html and indice + 1 == meio:
@@ -300,7 +224,7 @@ for post in posts:
     titulo_texto = str(post.get("titulo", "CavaloGameNews"))
     resumo_texto = str(post.get("resumo", ""))
     imagem_texto = str(post.get("imagem", ""))
-    categoria_texto = formatar_categoria(post.get("categoria", "Notícia"))
+    categoria_texto = str(post.get("categoria", "Notícia"))
     data_texto = str(post.get("data", ""))
 
     titulo = html.escape(titulo_texto)
@@ -313,11 +237,6 @@ for post in posts:
     generated_news_urls.append(news_url)
     conteudo_html = renderizar_conteudo(post)
     videos_html = gerar_videos(post)
-    fonte_url = url_fonte(post)
-    if fonte_url.startswith(("https://", "http://")):
-        fonte_html = f'<a class="source-button" href="{escape_attr(fonte_url)}" target="_blank" rel="noopener noreferrer">Acessar fonte original ↗</a>'
-    else:
-        fonte_html = ""
 
     # As primeiras notícias de posts.json são consideradas as mais recentes.
     relacionadas = [
@@ -338,23 +257,15 @@ for post in posts:
                 continue
             related_titulo = str(related.get("titulo", "CavaloGameNews"))
             related_imagem = str(related.get("imagem", ""))
-            related_categoria = formatar_categoria(related.get("categoria", "Notícia"))
+            related_categoria = str(related.get("categoria", "Notícia"))
             related_data = str(related.get("data", ""))
-            related_autor = str(related.get("autor", "Valdiney"))
-            related_imagem_url = caminho_imagem_relacionada(related_imagem)
-            related_source_url = url_fonte(related)
-            related_href = related_source_url or f"../noticias/{related_id}.html"
-            related_target = ' target="_blank" rel="noopener noreferrer"' if related_source_url else ""
             cards_html += f"""
-<a href="{escape_attr(related_href)}" class="related-card"{related_target}>
-  <img src="{escape_attr(related_imagem_url)}" alt="{escape_attr(related_titulo)}" loading="lazy">
+<a href="../noticias/{escape_attr(related_id)}.html" class="related-card">
+  <img src="{escape_attr(related_imagem)}" alt="{escape_attr(related_titulo)}" loading="lazy">
   <div class="related-content">
     <div class="category">{html.escape(related_categoria)}</div>
+    <div class="related-date">{html.escape(related_data)}</div>
     <h3>{html.escape(related_titulo)}</h3>
-    <div class="related-meta">
-      <span class="related-author">Autor: {html.escape(related_autor)}</span>
-      <time class="related-date">{html.escape(related_data)}</time>
-    </div>
   </div>
 </a>
 """
@@ -362,41 +273,6 @@ for post in posts:
 
     related_html = montar_cards(relacionadas_lateral)
     more_html = montar_cards(relacionadas_mais)
-
-    # Exibe o nome do autor informado no posts.json.
-    # Se o campo "autor" não existir, mantém Valdiney Oliver como padrão.
-    autor_texto = str(post.get("autor") or "Valdiney Oliver").strip()
-    autor_html = html.escape(autor_texto)
-
-    caminho = os.path.join(NEWS_DIR, f"{post_id}.html")
-
-    # Mantém o horário que já estava publicado; se a página antiga não tinha
-    # horário, acrescenta o horário atual de Fortaleza durante esta atualização.
-    data_publicacao_formatada = ""
-    if os.path.exists(caminho):
-        try:
-            with open(caminho, "r", encoding="utf-8") as arquivo_existente:
-                html_existente = arquivo_existente.read()
-            horario_existente = re.search(
-                r'<div class="info data-publicacao">(.*?)</div>',
-                html_existente,
-                flags=re.IGNORECASE | re.DOTALL
-            )
-            if horario_existente:
-                texto_existente = html.unescape(re.sub(r"<[^>]+>", "", horario_existente.group(1))).strip()
-                if re.search(r"\bàs\s+\d{1,2}:\d{2}\b", texto_existente, flags=re.IGNORECASE):
-                    data_publicacao_formatada = texto_existente
-        except (OSError, UnicodeError):
-            pass
-
-    if not data_publicacao_formatada:
-        data_hora_publicacao = datetime.now(ZoneInfo("America/Fortaleza"))
-        data_publicacao_formatada = formatar_data_publicacao(data_hora_publicacao)
-
-    metadados_noticia_html = f"""
-    <div class="info autor">Autor: {autor_html}</div>
-    <div class="info data-publicacao">{html.escape(data_publicacao_formatada)}</div>
-    """
 
     pagina = f"""<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
@@ -680,7 +556,6 @@ h1 {{
 .text p a {{ color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }}
 .text p a:hover {{ color: var(--accent-strong); }}
 .texto-verde {{ color: var(--accent); font-weight: 800; }}
-.paragrafo-titulo {{ display:block; color:var(--accent); font-weight:800; font-size:1.08em; margin:18px 0 8px; }}
 .paragrafo-titulo {{
   display: block;
   color: var(--accent);
@@ -719,8 +594,6 @@ h1 {{
   transition: transform .18s ease, background .18s ease;
 }}
 .back-button:hover {{ background: var(--accent-strong); transform: translateY(-2px); }}
-.source-button {{ display: inline-flex; align-items: center; margin: 0 10px 12px 0; padding: 11px 16px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); font-weight: 800; text-decoration: none; }}
-.source-button:hover {{ background: var(--accent); color: #06140d; }}
 .sidebar-card {{ padding: 20px; position: sticky; top: 20px; }}
 .sidebar-title {{
   margin: 0 0 16px;
@@ -732,11 +605,11 @@ h1 {{
 .sidebar-title::before {{ content: ""; display: inline-block; width: 4px; height: 19px; background: var(--accent); border-radius: 3px; margin-right: 9px; vertical-align: -3px; }}
 .related-list {{ display: grid; gap: 14px; }}
 .related-card {{
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: stretch;
-  padding: 0;
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -747,19 +620,16 @@ h1 {{
 .related-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
 .related-card img {{
   display: block;
-  width: 100%;
-  height: 170px;
+  width: 94px;
+  height: 78px;
   object-fit: cover;
-  border-radius: 9px 9px 0 0;
+  border-radius: 7px;
   background: var(--border);
 }}
 .related-content {{ min-width: 0; }}
-.related-content .category {{ color: var(--accent) !important; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }}
+.related-content .category {{ font-size: 10px; margin: 0 0 3px; }}
 .related-date {{ color: var(--muted); font-size: 11px; margin-bottom: 4px; }}
-.related-meta {{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; padding-top:7px; border-top:1px solid var(--border); color:var(--muted); font-size:10px; }}
-.related-meta .related-date {{ margin:0; white-space:nowrap; }}
-.related-content h3 {{ font-size: 16px; line-height: 1.3; font-weight: 800; margin: 0; overflow-wrap: anywhere; }}
-.related-author::before, .related-meta::before {{ content: none !important; display: none !important; }}
+.related-content h3 {{ font-size: 13px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }}
 .more-news {{
   margin-top: 30px;
   padding-top: 24px;
@@ -784,8 +654,8 @@ footer {{
   .cover {{ width: calc(100% - 48px); margin: 20px 24px 24px; }}
   .text {{ padding: 0 24px 24px; }}
   .sidebar-card {{ padding: 15px; }}
-  .related-card {{ display: flex; flex-direction: column; gap: 0; }}
-  .related-card img {{ width: 100%; height: 170px; }}
+  .related-card {{ grid-template-columns: 78px minmax(0, 1fr); gap: 9px; }}
+  .related-card img {{ width: 78px; height: 68px; }}
 }}
 @media (max-width: 760px) {{
   .header-inner {{ width: 92%; min-height: 0; flex-wrap: wrap; gap: 12px; padding: 12px 0; }}
@@ -811,8 +681,8 @@ footer {{
   .text p {{ font-size: 16px; line-height: 1.8; margin-bottom: 19px; }}
   .paragrafo-titulo {{ font-size: 19px; }}
   .related-list {{ grid-template-columns: minmax(0, 1fr); }}
-  .related-card {{ display: flex; flex-direction: column; }}
-  .related-card img {{ width: 100%; height: 170px; border-radius: 9px 9px 0 0; }}
+  .related-card {{ display: grid; grid-template-columns: 100px minmax(0, 1fr); }}
+  .related-card img {{ width: 100px; height: 82px; border-radius: 0; }}
   .more-news .related-grid {{ grid-template-columns: minmax(0, 1fr); }}
   .more-news .related-card {{ display: grid; grid-template-columns: 105px minmax(0, 1fr); }}
   .more-news .related-card img {{ width: 105px; height: 88px; }}
@@ -823,7 +693,7 @@ footer {{
 }}
 </style>
 </head>
-<body data-current-post-id="{escape_attr(post_id)}">
+<body>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="../index.html" aria-label="CavaloGameNews - página inicial">
@@ -880,18 +750,17 @@ footer {{
       <div class="article-head">
         <div class="category">{categoria}</div>
         <h1>{titulo}</h1>
-        {metadados_noticia_html}
+        <div class="info">{data} · CavaloGameNews</div>
       </div>
       <img class="cover" src="{imagem}" alt="{titulo}" fetchpriority="high">
       <div class="text">
         {conteudo_html}
         {videos_html}
-        {fonte_html}
         <a class="back-button" href="../index.html">← Voltar para as notícias</a>
       </div>
     </article>
 
-    <aside class="sidebar-card" aria-label="Últimas notícias">
+    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-post-id="{escape_attr(post_id)}">
       <h2 class="sidebar-title">Últimas notícias</h2>
       <div class="related-list">
         {related_html}
@@ -901,10 +770,7 @@ footer {{
 
 </main>
 
-<footer>
-    © 2026 CavaloGameNews — Todos os direitos reservados. |
-    <a href="../politica-de-privacidade.html">Política de Privacidade</a>
-</footer>
+<footer>© 2026 CavaloGameNews — Todos os direitos reservados.</footer>
 
 <script>
 (function() {{
@@ -983,80 +849,46 @@ footer {{
 </script>
 
 <script>
-// Atualiza a lista lateral com o posts.json mais recente, inclusive em páginas antigas.
-(function() {{
-  const list = document.querySelector('.sidebar-card .related-list');
-  if (!list) return;
-
-  const currentId = document.body.getAttribute('data-current-post-id') || '';
-  const esc = (value) => String(value ?? '');
-  const safeImage = (value) => {{
-    const src = esc(value).trim();
-    if (!src) return '../img/logo.png';
-    if (/^(https?:)?\/\//i.test(src) || src.startsWith('/')) return src;
+(async function atualizarUltimasNoticias() {{
+  const lista = document.querySelector('.sidebar-card .related-list');
+  const lateral = document.querySelector('.sidebar-card[data-current-post-id]');
+  if (!lista || !lateral) return;
+  const atualId = lateral.dataset.currentPostId || '';
+  const normalizarImagem = (valor) => {{
+    const src = String(valor || '').trim();
+    if (!src) return '';
+    if (/^(https?:)?\/\//i.test(src) || src.startsWith('/') || src.startsWith('data:')) return src;
     return '../' + src.replace(/^\.\//, '');
   }};
-  const categoryText = (value) => Array.isArray(value)
-    ? value.join(' · ')
-    : esc(value || 'Notícia');
-
-  function makeCard(post) {{
-    const id = esc(post.id).trim();
-    if (!id) return null;
-
-    const card = document.createElement('a');
-    const source = esc(post.link || post.fonte_url || post.url || '').trim();
-    card.className = 'related-card';
-    card.href = source.startsWith('http://') || source.startsWith('https://')
-      ? source : '../noticias/' + encodeURIComponent(id) + '.html';
-    if (card.href === source) {{
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-    }}
-
-    const img = document.createElement('img');
-    img.src = safeImage(post.imagem);
-    img.alt = esc(post.titulo || 'Notícia');
-    img.loading = 'lazy';
-
-    const content = document.createElement('div');
-    content.className = 'related-content';
-    const category = document.createElement('div');
-    category.className = 'category';
-    category.textContent = categoryText(post.categoria);
-    const title = document.createElement('h3');
-    title.textContent = esc(post.titulo || 'CavaloGameNews');
-    const meta = document.createElement('div');
-    meta.className = 'related-meta';
-    const author = document.createElement('span');
-    author.className = 'related-author';
-    author.textContent = 'Autor: ' + esc(post.autor || 'Valdiney Oliver');
-    const date = document.createElement('time');
-    date.className = 'related-date';
-    date.textContent = esc(post.data || '');
-
-    meta.append(author, date);
-    content.append(category, title, meta);
-    card.append(img, content);
-    return card;
-  }}
-
-  fetch('../posts.json?at=' + Date.now(), {{ cache: 'no-store' }})
-    .then(response => {{
-      if (!response.ok) throw new Error('Não foi possível carregar posts.json');
-      return response.json();
-    }})
-    .then(posts => {{
-      if (!Array.isArray(posts)) return;
-      const latest = posts.filter(post => esc(post.id).trim() !== currentId).slice(0, 5);
-      const fragment = document.createDocumentFragment();
-      latest.forEach(post => {{
-        const card = makeCard(post);
-        if (card) fragment.appendChild(card);
-      }});
-      list.replaceChildren(fragment);
-    }})
-    .catch(error => console.warn('CavaloGameNews: lista de últimas notícias não atualizada.', error));
+  const texto = (valor) => Array.isArray(valor) ? valor.join(' · ') : String(valor || '');
+  try {{
+    const resposta = await fetch('../posts.json?atualizacao=' + Date.now(), {{ cache: 'no-store', headers: {{ 'Cache-Control': 'no-cache' }} }});
+    if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+    const posts = await resposta.json();
+    if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
+    const recentes = posts.filter(post => post && String(post.id || '').trim() !== atualId).slice(0, 5);
+    const fragmento = document.createDocumentFragment();
+    recentes.forEach(post => {{
+      const id = String(post.id || '').trim();
+      if (!id) return;
+      const titulo = String(post.titulo || 'CavaloGameNews');
+      const card = document.createElement('a');
+      card.className = 'related-card';
+      card.href = '../noticias/' + encodeURIComponent(id) + '.html';
+      const imagem = normalizarImagem(post.imagem);
+      if (imagem) {{
+        const img = document.createElement('img');
+        img.src = imagem; img.alt = titulo; img.loading = 'lazy';
+        card.appendChild(img);
+      }}
+      const conteudo = document.createElement('div'); conteudo.className = 'related-content';
+      const categoria = document.createElement('div'); categoria.className = 'category'; categoria.textContent = texto(post.categoria) || 'Notícia';
+      const data = document.createElement('div'); data.className = 'related-date'; data.textContent = String(post.data || '');
+      const tituloEl = document.createElement('h3'); tituloEl.textContent = titulo;
+      conteudo.append(categoria, data, tituloEl); card.appendChild(conteudo); fragmento.appendChild(card);
+    }});
+    lista.replaceChildren(fragmento);
+  }} catch (erro) {{ console.warn('Não foi possível atualizar Últimas notícias:', erro); }}
 }})();
 </script>
 
@@ -1065,6 +897,7 @@ footer {{
 </html>
 """
 
+    caminho = os.path.join(NEWS_DIR, f"{post_id}.html")
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write(pagina)
 
