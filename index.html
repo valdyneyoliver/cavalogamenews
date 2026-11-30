@@ -3188,6 +3188,194 @@ body.modo-claro .cgn-article-view .info,body.modo-claro .cgn-article-view .relat
 
 .home-content-layout > [hidden]{display:none!important}
 @media(max-width:850px){.cgn-article-layout{grid-template-columns:1fr}.cgn-article-view .sidebar-card{display:none}}
+
+
+    /* RODAPÉ EXCLUSIVO CAVALOGAMENEWS */
+    .cgn-footer {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 58px;
+      padding: 54px 6% 22px;
+      color: #eef8f1;
+      text-align: left;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(0,255,136,.13), transparent 34%),
+        linear-gradient(135deg, #101a14 0%, #080d0a 58%, #111b14 100%);
+      border-top: 1px solid #245b3c;
+    }
+    .cgn-footer::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 6%;
+      width: 170px;
+      height: 3px;
+      background: #00e887;
+      box-shadow: 0 0 18px rgba(0,232,135,.65);
+    }
+    .cgn-footer::after {
+      content: "CGN";
+      position: absolute;
+      z-index: -1;
+      right: 3%;
+      bottom: -48px;
+      color: rgba(255,255,255,.025);
+      font-size: clamp(100px, 19vw, 230px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -.09em;
+      pointer-events: none;
+    }
+    .cgn-footer-inner {
+      position: relative;
+      max-width: 1450px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(230px, 1.25fr) minmax(220px, 1fr) minmax(230px, 1fr);
+      gap: clamp(28px, 5vw, 76px);
+      align-items: start;
+    }
+    .cgn-footer-brand img {
+      display: block;
+      width: 245px;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px 13px;
+      margin-bottom: 17px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.25);
+    }
+    .cgn-footer-brand p {
+      max-width: 290px;
+      color: #aab9af;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .cgn-footer-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: #00e887;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .cgn-footer-tagline::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: #00e887;
+    }
+    .cgn-footer-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .cgn-footer-column h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      margin: 2px 0 10px;
+    }
+    .cgn-footer-column h2::after {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: #28764d;
+    }
+    .cgn-footer-column a {
+      color: #c6d2ca;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.4;
+      transition: color .2s ease, transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .cgn-footer-column a:hover {
+      color: #00e887;
+      transform: translateX(4px);
+    }
+    .cgn-footer-categories {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 9px;
+      max-width: 360px;
+    }
+    .cgn-footer-categories a {
+      padding: 8px 12px;
+      border: 1px solid #2b4936;
+      border-radius: 7px;
+      background: rgba(255,255,255,.035);
+      color: #e1eee5;
+      font-size: 13px;
+    }
+    .cgn-footer-categories a:hover {
+      color: #06110a;
+      background: #00e887;
+      border-color: #00e887;
+      transform: translateY(-2px);
+    }
+    .cgn-footer-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 22px;
+      padding: 10px 14px;
+      border: 1px solid #2d6845;
+      border-radius: 8px;
+      color: #eafff1;
+      background: rgba(0,232,135,.07);
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 800;
+      transition: .2s ease;
+    }
+    .cgn-footer-top:hover {
+      color: #06110a;
+      background: #00e887;
+      border-color: #00e887;
+      transform: translateY(-2px);
+    }
+    .cgn-footer-top span { font-size: 20px; line-height: 1; }
+    .cgn-footer-bottom {
+      max-width: 1450px;
+      margin: 38px auto 0;
+      padding-top: 17px;
+      border-top: 1px solid rgba(145,180,155,.17);
+      color: #829389;
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+    @media (max-width: 850px) {
+      .cgn-footer-inner { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 34px 28px; }
+      .cgn-footer-brand { grid-column: 1 / -1; }
+      .cgn-footer-brand p { max-width: 440px; }
+      .cgn-footer-top { margin-top: 8px; }
+    }
+    @media (max-width: 520px) {
+      .cgn-footer { padding: 38px 22px 20px; }
+      .cgn-footer-inner { grid-template-columns: 1fr; gap: 30px; }
+      .cgn-footer-brand { grid-column: auto; }
+      .cgn-footer-brand img { width: 220px; }
+      .cgn-footer-column h2 { font-size: 13px; }
+      .cgn-footer-column a { font-size: 14px; }
+      .cgn-footer-categories { max-width: 100%; }
+      .cgn-footer-top { justify-self: start; margin-top: 0; }
+      .cgn-footer-bottom { margin-top: 30px; line-height: 1.6; }
+    }
+
 </style>
 
 </head>
@@ -3357,23 +3545,42 @@ body.modo-claro .cgn-article-view .info,body.modo-claro .cgn-article-view .relat
 </div>
 
 <!-- =====================================================
-     RODAPÉ
+     RODAPÉ CAVALOGAMENEWS
 ===================================================== -->
+<footer class="cgn-footer">
+  <div class="cgn-footer-inner">
+    <div class="cgn-footer-brand">
+      <span class="cgn-footer-tagline">Seu universo gamer</span>
+      <a href="/" aria-label="CavaloGameNews - página inicial">
+        <img src="img/logo.png" alt="CavaloGameNews">
+      </a>
+      <p>Notícias, novidades e conteúdos sobre games para acompanhar o que acontece no mundo dos jogos.</p>
+    </div>
 
-<footer>
+    <div class="cgn-footer-column">
+      <h2>EXPLORE POR CATEGORIA</h2>
+      <div class="cgn-footer-categories">
+        <a href="#" onclick="filtrarNoticias('Xbox'); return false;">Xbox</a>
+        <a href="#" onclick="filtrarNoticias('PlayStation'); return false;">PlayStation</a>
+        <a href="#" onclick="filtrarNoticias('PC'); return false;">PC</a>
+        <a href="#" onclick="filtrarNoticias('Nintendo'); return false;">Nintendo</a>
+        <a href="#" onclick="filtrarNoticias('Mobile'); return false;">Mobile</a>
+        <a href="#" onclick="filtrarNoticias('Jogos Grátis'); return false;">Jogos grátis</a>
+      </div>
+    </div>
 
-  © 2026 CavaloGameNews -
-  Todos os direitos reservados.
-
-  <p>
-    <a href="/politica-de-privacidade.html"
-       style="color:#00e887; text-decoration:none;">
-      Política de Privacidade
-    </a>
-  </p>
-
-
-
+    <div class="cgn-footer-column">
+      <h2>CAVALOGAMENEWS</h2>
+      <a href="sobre.html">Sobre o projeto</a>
+      <a href="contato.html">Contato</a>
+      <a href="termos-de-uso.html">Termos de uso</a>
+      <a href="politica-de-privacidade.html">Política de privacidade</a>
+      <a class="cgn-footer-top" href="#topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+        <span aria-hidden="true">↑</span> Voltar ao topo
+      </a>
+    </div>
+  </div>
+  <div class="cgn-footer-bottom">© 2026 CavaloGameNews. Todos os direitos reservados.</div>
 </footer>
 
 
