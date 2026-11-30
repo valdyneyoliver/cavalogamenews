@@ -4116,22 +4116,15 @@ releaseFilters.forEach(botao => {
 ===================================================== */
 
 function linkDaNoticia(post) {
-  // Se o posts.json tiver um link http/https, abre diretamente a fonte original.
-  // Se estiver vazio, ausente ou inválido, abre a página interna do CavaloGameNews.
-  const linkOriginal = String(post?.link ?? "").trim();
+  // Abre a página individual do CavaloGameNews usando URL limpa.
+  // Exemplo: /noticia/id-da-noticia/
+  const id = String(post?.id ?? "").trim();
 
-  if (linkOriginal) {
-    try {
-      const url = new URL(linkOriginal);
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        return url.href;
-      }
-    } catch (erro) {
-      // Link inválido: usa a página interna abaixo.
-    }
+  if (!id) {
+    return "/";
   }
 
-  return "noticias/" + encodeURIComponent(String(post?.id ?? "")) + ".html";
+  return "/#/noticia/" + encodeURIComponent(id);
 }
 
 
@@ -4395,6 +4388,8 @@ function carregarNoticias() {
 
 
     .then(posts => {
+
+      window.cgnPosts = Array.isArray(posts) ? posts : [];
 
       const featured =
         document.getElementById(
@@ -4844,88 +4839,38 @@ if (themeToggle) {
 }
 
 
-/* Abertura interna das notícias, preservando o DOM e os controles da página inicial. */
+/* =====================================================
+   NOTÍCIAS INTERNAS: RENDERIZADAS DIRETAMENTE DO posts.json
+   Não depende de páginas HTML individuais geradas pelo Python.
+===================================================== */
 (function(){
  const area=document.querySelector('.home-content-layout'),banner=document.querySelector('.home-featured-banner');
  if(!area||!banner)return;
- let visualizacao=null;
+ let visualizacao=null, postsCache=Array.isArray(window.cgnPosts)?window.cgnPosts:null;
  const originais=Array.from(area.children);
- function restaurar(){
-  if(visualizacao){visualizacao.remove();visualizacao=null;}
-  originais.forEach(el=>{el.hidden=false;});
-  banner.style.display='';
-  document.title='CavaloGameNews - Notícias de Games';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const idDaRota=()=>{const m=location.hash.match(/^#\/noticia\/([^/?#]+)/);return m?decodeURIComponent(m[1]):'';};
+ const urlImagem=v=>{v=String(v||'').trim();if(!v)return '';if(/^(https?:|data:|\/\/)/i.test(v)||v.startsWith('/'))return v;return '/'+v.replace(/^\.\//,'');};
+ function youtubeId(v){v=String(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;try{const u=new URL(v);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/embed\/([\w-]+)/);return m?m[1]:'';}catch(e){return '';}}
+ function blocoVideo(url,tipo){const id=youtubeId(url);if((tipo||'').toLowerCase().includes('youtube')||id&&String(url).includes('youtu'))return id?`<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="Vídeo da notícia" loading="lazy" allowfullscreen></iframe></div>`:'';return url?`<div class="video-container"><video controls preload="metadata"><source src="${esc(urlImagem(url))}" type="video/mp4"></video></div>`:'';}
+ function conteudoHTML(post){let itens=Array.isArray(post.conteudo)?post.conteudo:[post.resumo||''];let out='';for(const item of itens){if(item&&typeof item==='object'){const tipo=String(item.tipo||'').toLowerCase(),url=String(item.url||'');if(['imagem','image'].includes(tipo)){out+=`<figure class="content-image"><img src="${esc(urlImagem(url))}" alt="${esc(item.alt||'Imagem da notícia')}" loading="lazy">${item.legenda?`<figcaption>${esc(item.legenda)}</figcaption>`:''}</figure>`;}else if(tipo.includes('youtube'))out+=blocoVideo(url,'youtube');else if(['video','pc','local','arquivo'].includes(tipo))out+=blocoVideo(url,tipo);else if(['x','twitter'].includes(tipo)&&/https?:\/\/(x\.com|twitter\.com)\//i.test(url))out+=`<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(url)}"></a></blockquote></div>`;continue;}
+   let t=esc(item).replace(/\[verde\](.*?)\[\/verde\]/gi,'<span class="texto-verde">$1</span>').replace(/\[titulo\](.*?)\[\/titulo\]/gi,'<span class="paragrafo-titulo">$1</span>');
+   t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+   t=t.replace(/(?<![="'>])(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');out+=`<p>${t}</p>`;
+  }
+  if(Array.isArray(post.videos))for(const v of post.videos){if(v&&v.url)out+=blocoVideo(v.url,v.tipo);}
+  if(post.video)out+=blocoVideo(post.video,'youtube');
+  if(post.x&&/https?:\/\/(x\.com|twitter\.com)\//i.test(post.x))out+=`<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(post.x)}"></a></blockquote></div>`;
+  const fonte=[post.link,post.fonte_url,post.url,post.fonte].find(v=>/^https?:\/\//i.test(String(v||'')));
+  if(fonte)out+=`<p><a class="source-button" href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">Acessar fonte original ↗</a></p>`;
+  return out;
  }
- async function abrir(id,gravar=true){
-  if(!id)return;
-  const caminho='noticias/'+encodeURIComponent(id)+'.html';
-  try{
-   const r=await fetch(caminho);if(!r.ok)throw new Error('Falha ao carregar artigo');
-   const doc=new DOMParser().parseFromString(await r.text(),'text/html');
-   const artigo=doc.querySelector('.article-card'),lateral=doc.querySelector('.sidebar-card');
-   if(!artigo)throw new Error('Artigo não encontrado');
-   if(visualizacao)visualizacao.remove();
-   originais.forEach(el=>{el.hidden=true;});
-   visualizacao=document.createElement('section');visualizacao.className='cgn-article-view';
-   const layout=document.createElement('div');layout.className='cgn-article-layout';
-   const artigoClonado=artigo.cloneNode(true);
-   const baseArtigo=new URL(caminho,location.href);
-   artigoClonado.querySelectorAll('[src], [poster]').forEach(el=>{['src','poster'].forEach(attr=>{const valor=el.getAttribute(attr);if(valor)el.setAttribute(attr,new URL(valor,baseArtigo).href);});});
-   layout.appendChild(artigoClonado);
-   if(lateral){
-    const lateralClonada=lateral.cloneNode(true);
-    lateralClonada.querySelectorAll('[src]').forEach(el=>{const valor=el.getAttribute('src');if(valor)el.setAttribute('src',new URL(valor,baseArtigo).href);});
-    layout.appendChild(lateralClonada);
-   }
-   visualizacao.appendChild(layout);area.appendChild(visualizacao);
-   banner.style.display='none';
-   // Os scripts inseridos por fetch/DOMParser não são executados automaticamente.
-   // Carrega o widget oficial do X e pede que ele processe os posts do artigo.
-   const carregarWidgetX = () => {
-    if (window.twttr && window.twttr.widgets) {
-     window.twttr.widgets.load(visualizacao);
-     return;
-    }
-    if (!document.querySelector('script[data-cgn-x-widget]')) {
-     const script=document.createElement('script');
-     script.src='https://platform.twitter.com/widgets.js';
-     script.async=true;
-     script.charset='utf-8';
-     script.dataset.cgnXWidget='true';
-     script.onload=()=>{if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load(visualizacao);};
-     document.head.appendChild(script);
-    } else {
-     let tentativas=0;
-     const aguardar=setInterval(()=>{
-      tentativas++;
-      if(window.twttr&&window.twttr.widgets){clearInterval(aguardar);window.twttr.widgets.load(visualizacao);}
-      else if(tentativas>30)clearInterval(aguardar);
-     },200);
-    }
-   };
-   carregarWidgetX();
-   document.title=(doc.querySelector('h1')?.textContent||'Notícia')+' - CavaloGameNews';
-   if(gravar)history.pushState({cgnArticle:true,id},'','?noticia='+encodeURIComponent(id));
-   window.scrollTo(0,0);
-  }catch(e){console.error(e);if(gravar)location.href=caminho;}
- }
- // Ao usar a navegação, busca ou início, restaura a página original antes da função existente rodar.
- document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href]');
-  if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  const u=new URL(a.href,location.href);
-  if(u.origin!==location.origin)return;
-  const m=u.pathname.match(/\/noticias\/([^/]+)\.html$/);
-  if(m){e.preventDefault();abrir(decodeURIComponent(m[1]));return;}
-  if(a.closest('nav'))restaurar();
- },true);
- const busca=document.getElementById('searchInput');
- if(busca)busca.addEventListener('keyup',restaurar,true);
- window.addEventListener('popstate',()=>{
-  const id=new URLSearchParams(location.search).get('noticia');
-  if(id)abrir(id,false);else restaurar();
- });
- const inicial=new URLSearchParams(location.search).get('noticia');if(inicial)abrir(inicial,false);
+ function restaurar(){if(visualizacao){visualizacao.remove();visualizacao=null;}originais.forEach(el=>el.hidden=false);banner.style.display='';document.title='CavaloGameNews - Notícias de Games';}
+ async function carregarPosts(){if(postsCache)return postsCache;const r=await fetch('/posts.json?nocache='+Date.now());if(!r.ok)throw new Error('Não foi possível carregar posts.json');postsCache=await r.json();window.cgnPosts=postsCache;return postsCache;}
+ async function abrir(id){if(!id){restaurar();return;}try{const posts=await carregarPosts();const post=posts.find(p=>String(p.id)===String(id));if(!post)throw new Error('Notícia não encontrada no posts.json');if(visualizacao)visualizacao.remove();originais.forEach(el=>el.hidden=true);visualizacao=document.createElement('section');visualizacao.className='cgn-article-view';const relacionados=posts.filter(p=>String(p.id)!==String(id)).slice(0,5);const categoria=Array.isArray(post.categoria)?post.categoria.join(' · '):(post.categoria||'Notícia');const autor=post.autor||'Valdiney Oliver';const data=post.data||post.horario||post.hora||post.data_hora||'';const img=urlImagem(post.imagem);visualizacao.innerHTML=`<div class="cgn-article-layout"><article class="article-card"><div class="article-head"><div class="category">${esc(categoria)}</div><h1>${esc(post.titulo||'Notícia')}</h1><div class="info autor">Autor: ${esc(autor)}</div><div class="info data-publicacao">${esc(data)}</div></div>${img?`<img class="cover" src="${esc(img)}" alt="${esc(post.titulo||'')}" fetchpriority="high">`:''}<div class="text">${conteudoHTML(post)}<a class="back-button" href="/">← Voltar para as notícias</a></div></article><aside class="sidebar-card"><h2 class="sidebar-title">Últimas notícias</h2><div class="related-list">${relacionados.map(p=>`<a class="related-card" href="/#/noticia/${encodeURIComponent(p.id)}"><img src="${esc(urlImagem(p.imagem))}" alt="${esc(p.titulo)}" loading="lazy"><div class="related-content"><div class="category">${esc(Array.isArray(p.categoria)?p.categoria.join(' · '):(p.categoria||'Notícia'))}</div><h3>${esc(p.titulo)}</h3><div class="related-meta"><span class="related-author">Autor: ${esc(p.autor||'Valdiney Oliver')}</span><time class="related-date">${esc(p.data||'')}</time></div></div></a>`).join('')}</div></aside></div>`;area.appendChild(visualizacao);banner.style.display='none';document.title=(post.titulo||'Notícia')+' - CavaloGameNews';window.scrollTo(0,0);if(visualizacao.querySelector('.twitter-tweet')){if(window.twttr?.widgets)window.twttr.widgets.load(visualizacao);else if(!document.querySelector('script[data-cgn-x-widget]')){const sc=document.createElement('script');sc.src='https://platform.twitter.com/widgets.js';sc.async=true;sc.dataset.cgnXWidget='1';sc.onload=()=>window.twttr?.widgets?.load(visualizacao);document.head.appendChild(sc);}}}catch(e){console.error(e);restaurar();}}
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const m=u.hash.match(/^#\/noticia\/([^/?#]+)/);if(m){e.preventDefault();if(location.hash!==u.hash)history.pushState({},'',u.hash);abrir(decodeURIComponent(m[1]));return;}if(a.closest('nav')||a.classList.contains('back-button')){if(idDaRota())history.pushState({},'','/');restaurar();}},true);
+ window.addEventListener('popstate',()=>abrir(idDaRota()));window.addEventListener('hashchange',()=>abrir(idDaRota()));
+ const inicial=idDaRota();if(inicial)abrir(inicial);
 })();
 
 </script>
