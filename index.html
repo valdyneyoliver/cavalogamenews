@@ -4116,9 +4116,38 @@ releaseFilters.forEach(botao => {
 ===================================================== */
 
 function linkDaNoticia(post) {
-  // Todas as notícias abrem no leitor interno do index.html.
-  // O link da fonte original aparece dentro do artigo, quando informado.
+  // Se houver fonte original em post.link, abre a fonte; caso contrário, usa o artigo interno.
+  const original = String(post?.link || "").trim();
+  if (original) {
+    try {
+      const url = new URL(original, location.href);
+      if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+    } catch (_) {}
+  }
   return "?noticia=" + encodeURIComponent(String(post?.id ?? ""));
+}
+
+function atributosLinkNoticia(post) {
+  const destino = linkDaNoticia(post);
+  return /^https?:\/\//i.test(destino) ? ' target="_blank" rel="noopener noreferrer"' : '';
+}
+
+function formatarDataHoraFortaleza(valor) {
+  let entrada = String(valor || "").trim();
+  let data;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(entrada)) {
+    data = new Date(entrada + "T12:00:00-03:00");
+  } else {
+    const br = entrada.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
+    if (br) data = new Date(`${br[3]}-${br[2]}-${br[1]}T${br[4] || "12"}:${br[5] || "00"}:00-03:00`);
+    else data = entrada ? new Date(entrada) : new Date();
+  }
+  if (Number.isNaN(data.getTime())) data = new Date();
+  const opcoesData = { timeZone: "America/Fortaleza", day: "2-digit", month: "long", year: "numeric" };
+  const opcoesHora = { timeZone: "America/Fortaleza", hour: "2-digit", minute: "2-digit", hour12: false };
+  const dataTexto = new Intl.DateTimeFormat("pt-BR", opcoesData).format(data);
+  const horaTexto = new Intl.DateTimeFormat("pt-BR", opcoesHora).format(data);
+  return `Em ${dataTexto} às ${horaTexto}`;
 }
 
 
@@ -4177,12 +4206,12 @@ function renderizarPagina(posts, pagina = 1) {
 ===================================================== */
 
 function criarCardNoticia(post) {
-  const dataPublicacao = post.data || post.horario || post.hora || post.data_hora || post.dataHora || "";
+  const dataPublicacao = formatarDataHoraFortaleza(post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt);
   const autorPublicacao = String(post.autor || "").trim();
   const fontePublicacao = String(post.fonte || "").trim();
 
   return `
-    <a href="${escaparTextoHTML(linkDaNoticia(post))}" class="news-link">
+    <a href="${escaparTextoHTML(linkDaNoticia(post))}"${atributosLinkNoticia(post)} class="news-link">
       <article class="card news-card-horizontal">
         <img
           src="${post.imagem}"
@@ -4298,7 +4327,7 @@ function mostrarDestaque(indice) {
   if (!current) return;
 
   current.innerHTML = `
-    <a href="${escaparTextoHTML(linkDaNoticia(post))}" class="featured-slide" aria-label="Ler notícia: ${escaparTextoHTML(post.titulo)}">
+    <a href="${escaparTextoHTML(linkDaNoticia(post))}"${atributosLinkNoticia(post)} class="featured-slide" aria-label="Ler notícia: ${escaparTextoHTML(post.titulo)}">
       <img src="${escaparTextoHTML(post.imagem)}" alt="${escaparTextoHTML(post.titulo)}">
       <div class="featured-overlay">
         <span class="category">${escaparTextoHTML(exibirCategorias(post))}</span>
@@ -4781,7 +4810,7 @@ function carregarJogosGratis() {
       }
 
       container.innerHTML = jogosGratis.slice(0, 2).map(post => `
-        <a href="${escaparTextoHTML(linkDaNoticia(post))}" class="free-game-card">
+        <a href="${escaparTextoHTML(linkDaNoticia(post))}"${atributosLinkNoticia(post)} class="free-game-card">
           <img src="${post.imagem}" alt="${post.titulo}" loading="lazy">
           <div class="free-game-info">
             <span class="free-game-label">GRÁTIS</span>
@@ -4972,7 +5001,7 @@ if (themeToggle) {
     if (!id) return '';
     const imagem = urlSegura(post.imagem);
     const categoria = categorias(post).join(' · ') || 'Notícia';
-    return `<a href="?noticia=${encodeURIComponent(id)}" class="related-card" data-cgn-news-id="${esc(id)}">
+    return `<a href="${esc(linkDaNoticia(post))}"${atributosLinkNoticia(post)} class="related-card" data-cgn-news-id="${esc(id)}">
       ${imagem ? `<img src="${esc(imagem)}" alt="${esc(post.titulo || 'Notícia')}" loading="lazy">` : ''}
       <div class="related-content"><div class="category">${esc(categoria)}</div>
       <h3>${esc(post.titulo || 'CavaloGameNews')}</h3>
@@ -5033,7 +5062,7 @@ if (themeToggle) {
           <div class="category">${esc(categoria)}</div>
           <h1>${esc(post.titulo || 'CavaloGameNews')}</h1>
           <div class="info autor">Autor: ${esc(post.autor || 'Valdiney Oliver')}</div>
-          <div class="info data-publicacao">${esc(post.data || '')}</div>
+          <div class="info data-publicacao">${esc(formatarDataHoraFortaleza(post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt))}</div>
         </div>
         ${imagem ? `<img class="cover" src="${esc(imagem)}" alt="${esc(post.titulo || 'Imagem da notícia')}" fetchpriority="high">` : ''}
         <div class="text">${montarConteudo(post)}</div>
