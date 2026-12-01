@@ -4348,7 +4348,8 @@ function obterCategorias(post) {
     : (valor ? [valor] : []);
 
   return categorias
-    .map(categoria => String(categoria || "").trim())
+    .flatMap(categoria => String(categoria || "").split(/[•|,;\n]+/))
+    .map(categoria => categoria.trim())
     .filter(Boolean);
 }
 
@@ -4437,6 +4438,15 @@ function carregarNoticias() {
 
 function filtrarNoticias(categoria) {
 
+  // Fecha uma notícia aberta antes de aplicar o filtro da página.
+  if (typeof window.cgnFecharArtigo === "function") {
+    window.cgnFecharArtigo();
+  }
+
+  const normalizarCategoria = valor => String(valor || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .trim().toLowerCase();
+
   // Nas abas de categoria, mostrar somente a lista de notícias.
   // Na página inicial (todos), manter calendário, jogos grátis e ofertas.
   const mostrarSecoesIniciais = categoria === "todos";
@@ -4503,11 +4513,14 @@ function filtrarNoticias(categoria) {
 
     .then(posts => {
 
-      const filtradas = posts.filter(post =>
-        obterCategorias(post).some(item =>
-          item.toLowerCase() === categoria.toLowerCase()
-        )
-      );
+      const categoriaNormalizada = normalizarCategoria(categoria);
+      const filtradas = posts.filter(post => {
+        // "Notícias" representa o conjunto geral de publicações.
+        if (categoriaNormalizada === "noticias") return true;
+        return obterCategorias(post).some(item =>
+          normalizarCategoria(item) === categoriaNormalizada
+        );
+      });
 
 
       if (filtradas.length === 0) {
@@ -4989,6 +5002,13 @@ if (themeToggle) {
     document.title = 'CavaloGameNews - Notícias de Games';
   }
 
+  window.cgnFecharArtigo = function () {
+    restaurar();
+    if (new URLSearchParams(location.search).has('noticia')) {
+      history.replaceState({}, '', location.pathname + location.hash);
+    }
+  };
+
   async function abrir(id, gravar = true) {
     if (!id) return;
     try {
@@ -5033,13 +5053,6 @@ if (themeToggle) {
       }
 
       visualizacao.appendChild(layout);
-      if (inferiores.length) {
-        const mais = document.createElement('section');
-        mais.className = 'more-news';
-        mais.innerHTML = `<h2>Mais notícias</h2><div class="related-grid">${inferiores.map(cardRelacionado).join('')}</div>`;
-        visualizacao.appendChild(mais);
-      }
-
       area.appendChild(visualizacao);
       banner.style.display = 'none';
       document.title = `${post.titulo || 'Notícia'} - CavaloGameNews`;
