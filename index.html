@@ -4183,30 +4183,36 @@ function renderizarPagina(posts, pagina = 1) {
 ===================================================== */
 
 function dataHoraPublicacao(post){
-  // Prioriza campos com data/hora completa. Para timestamps ISO, converte
-  // para o horário de Fortaleza e mostra horas, minutos e segundos.
-  const candidatos=[post.data_publicacao,post.data_hora,post.dataHora,post.timestamp,post.created_at,post.horario,post.hora,post.data];
-  for(const valor of candidatos){
-   if(valor===undefined||valor===null||valor==='')continue;
-   const texto=String(valor).trim();
-   const iso=texto.match(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/);
-   if(iso){
-    const d=new Date(texto);
-    if(!Number.isNaN(d.getTime())){
-     return new Intl.DateTimeFormat('pt-BR',{
-      timeZone:'America/Fortaleza',
-      day:'2-digit',month:'2-digit',year:'numeric',
-      hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
-     }).format(d).replace(',', ' às');
+  const dataRaw = String(post.data_publicacao || post.data_hora || post.dataHora ||
+                         post.timestamp || post.created_at || post.data || '').trim();
+  const horaRaw = String(post.hora_publicacao || post.horario || post.hora || '').trim();
+  if (!dataRaw && !horaRaw) return 'Data não informada';
+
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?/.test(dataRaw)) {
+    const d = new Date(dataRaw);
+    if (!Number.isNaN(d.getTime())) {
+      return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Fortaleza',
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      }).format(d).replace(',', ' às');
     }
-   }
-   // Se o texto já estiver formatado e tiver segundos, preserva-os.
-   if(/\b\d{1,2}:\d{2}:\d{2}\b/.test(texto))return texto;
-   // Não inventa segundos quando o JSON só informa hora e minuto.
-   if(texto)return texto;
   }
-  return 'Horário não informado';
- }
+
+  const dataBR = dataRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const hora = horaRaw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (dataBR) {
+    const dia = dataBR[1].padStart(2, '0');
+    const mes = dataBR[2].padStart(2, '0');
+    return hora
+      ? `${dia}/${mes}/${dataBR[3]} às ${hora[1].padStart(2, '0')}:${hora[2]}:${hora[3] || '00'}`
+      : `${dia}/${mes}/${dataBR[3]}`;
+  }
+  if (/\b\d{1,2}:\d{2}:\d{2}\b/.test(dataRaw)) return dataRaw;
+  if (dataRaw && hora) return `${dataRaw} às ${hora[1].padStart(2, '0')}:${hora[2]}:${hora[3] || '00'}`;
+  return dataRaw || horaRaw;
+}
 
 function criarCardNoticia(post) {
   const dataPublicacao = dataHoraPublicacao(post);
@@ -4879,18 +4885,58 @@ if (themeToggle) {
  const urlImagem=v=>{v=String(v||'').trim();if(!v)return '';if(/^(https?:|data:|\/\/)/i.test(v)||v.startsWith('/'))return v;return '/'+v.replace(/^\.\//,'');};
  function youtubeId(v){v=String(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;try{const u=new URL(v);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/embed\/([\w-]+)/);return m?m[1]:'';}catch(e){return '';}}
  function blocoVideo(url,tipo){const id=youtubeId(url);if((tipo||'').toLowerCase().includes('youtube')||id&&String(url).includes('youtu'))return id?`<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="Vídeo da notícia" loading="lazy" allowfullscreen></iframe></div>`:'';return url?`<div class="video-container"><video controls preload="metadata"><source src="${esc(urlImagem(url))}" type="video/mp4"></video></div>`:'';}
- function conteudoHTML(post){let itens=Array.isArray(post.conteudo)?post.conteudo:[post.resumo||''];let out='';for(const item of itens){if(item&&typeof item==='object'){const tipo=String(item.tipo||'').toLowerCase(),url=String(item.url||'');if(['imagem','image'].includes(tipo)){out+=`<figure class="content-image"><img src="${esc(urlImagem(url))}" alt="${esc(item.alt||'Imagem da notícia')}" loading="lazy">${item.legenda?`<figcaption>${esc(item.legenda)}</figcaption>`:''}</figure>`;}else if(tipo.includes('youtube'))out+=blocoVideo(url,'youtube');else if(['video','pc','local','arquivo'].includes(tipo))out+=blocoVideo(url,tipo);else if(['x','twitter'].includes(tipo)&&/https?:\/\/(x\.com|twitter\.com)\//i.test(url))out+=`<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(url)}"></a></blockquote></div>`;continue;}
-   let t=esc(item).replace(/\[verde\](.*?)\[\/verde\]/gi,'<span class="texto-verde">$1</span>').replace(/\[titulo\](.*?)\[\/titulo\]/gi,'<span class="paragrafo-titulo">$1</span>');
-   t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-   t=t.replace(/(?<![="'>])(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');out+=`<p>${t}</p>`;
+ function conteudoHTML(post){
+  const itens = Array.isArray(post.conteudo) ? post.conteudo : [post.resumo || ''];
+  let out = '';
+  const limparUrl = valor => String(valor || '').trim()
+    .replace(/\[\/?(?:verde|titulo)\]/gi, '')
+    .replace(/[),.;!?]+$/g, '');
+
+  const linkify = texto => {
+    let t = esc(texto)
+      .replace(/\[verde\](.*?)\[\/verde\]/gi, '<span class="texto-verde">$1</span>')
+      .replace(/\[titulo\](.*?)\[\/titulo\]/gi, '<span class="paragrafo-titulo">$1</span>');
+    t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    t = t.replace(/(?<![="'>])(https?:\/\/[^\s<]+)/g, raw => {
+      const url = limparUrl(raw);
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${raw.slice(url.length)}`;
+    });
+    return t;
+  };
+
+  for (const item of itens) {
+    if (item && typeof item === 'object') {
+      const tipo = String(item.tipo || '').toLowerCase();
+      const url = String(item.url || '');
+      if (['imagem', 'image'].includes(tipo)) {
+        out += `<figure class="content-image"><img src="${esc(urlImagem(url))}" alt="${esc(item.alt || 'Imagem da notícia')}" loading="lazy">${item.legenda ? `<figcaption>${esc(item.legenda)}</figcaption>` : ''}</figure>`;
+      } else if (tipo.includes('youtube')) out += blocoVideo(url, 'youtube');
+      else if (['video', 'pc', 'local', 'arquivo'].includes(tipo)) out += blocoVideo(url, tipo);
+      else if (['x', 'twitter'].includes(tipo) && /https?:\/\/(x\.com|twitter\.com)\//i.test(url)) {
+        out += `<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(url)}"></a></blockquote></div>`;
+      }
+      continue;
+    }
+    out += `<p>${linkify(item)}</p>`;
   }
-  if(Array.isArray(post.videos))for(const v of post.videos){if(v&&v.url)out+=blocoVideo(v.url,v.tipo);}
-  if(post.video)out+=blocoVideo(post.video,'youtube');
-  if(post.x&&/https?:\/\/(x\.com|twitter\.com)\//i.test(post.x))out+=`<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(post.x)}"></a></blockquote></div>`;
-  const fonte=[post.link,post.fonte_url,post.url,post.fonte].find(v=>/^https?:\/\//i.test(String(v||'')));
-  if(fonte)out+=`<p><a class="source-button" href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">Acessar fonte original ↗</a></p>`;
+
+  if (Array.isArray(post.videos)) for (const v of post.videos) if (v && v.url) out += blocoVideo(v.url, v.tipo);
+  if (post.video) out += blocoVideo(post.video, 'youtube');
+  if (post.x && /https?:\/\/(x\.com|twitter\.com)\//i.test(post.x)) {
+    out += `<div class="x-container"><blockquote class="twitter-tweet"><a href="${esc(post.x)}"></a></blockquote></div>`;
+  }
+
+  const candidatos = [post.link, post.fonte_url, post.url, post.fonte];
+  for (const item of itens) {
+    if (typeof item === 'string') candidatos.push(...(item.match(/https?:\/\/[^\s<>"']+/g) || []));
+    else if (item && typeof item === 'object' && item.url) candidatos.push(item.url);
+  }
+  const fonte = candidatos.map(limparUrl).find(v => /^https?:\/\//i.test(String(v || '')));
+  if (fonte) out += `<p><a class="source-button" href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">Acessar fonte original ↗</a></p>`;
   return out;
- }
+}
+
  function restaurar(){if(visualizacao){visualizacao.remove();visualizacao=null;}originais.forEach(el=>el.hidden=false);banner.style.display='';document.title='CavaloGameNews - Notícias de Games';}
  async function carregarPosts(){if(postsCache)return postsCache;const r=await fetch('/posts.json?nocache='+Date.now());if(!r.ok)throw new Error('Não foi possível carregar posts.json');postsCache=await r.json();window.cgnPosts=postsCache;return postsCache;}
  async function abrir(id){if(!id){restaurar();return;}try{const posts=await carregarPosts();const post=posts.find(p=>String(p.id)===String(id));if(!post)throw new Error('Notícia não encontrada no posts.json');if(visualizacao)visualizacao.remove();originais.forEach(el=>el.hidden=true);visualizacao=document.createElement('section');visualizacao.className='cgn-article-view';const relacionados=posts.filter(p=>String(p.id)!==String(id)).slice(0,5);const categoria=Array.isArray(post.categoria)?post.categoria.join(' · '):(post.categoria||'Notícia');const autor=post.autor||'Valdiney Oliver';const data=dataHoraPublicacao(post);const img=urlImagem(post.imagem);visualizacao.innerHTML=`<div class="cgn-article-layout"><article class="article-card"><div class="article-head"><div class="category">${esc(categoria)}</div><h1>${esc(post.titulo||'Notícia')}</h1><div class="info autor">Autor: ${esc(autor)}</div><div class="info data-publicacao">${esc(data)}</div></div>${img?`<img class="cover" src="${esc(img)}" alt="${esc(post.titulo||'')}" fetchpriority="high">`:''}<div class="text">${conteudoHTML(post)}<a class="back-button" href="/">← Voltar para as notícias</a></div></article><aside class="sidebar-card"><h2 class="sidebar-title">Últimas notícias</h2><div class="related-list">${relacionados.map(p=>`<a class="related-card" href="/#/noticia/${encodeURIComponent(p.id)}"><img src="${esc(urlImagem(p.imagem))}" alt="${esc(p.titulo)}" loading="lazy"><div class="related-content"><div class="category">${esc(Array.isArray(p.categoria)?p.categoria.join(' · '):(p.categoria||'Notícia'))}</div><h3>${esc(p.titulo)}</h3><div class="related-meta"><span class="related-author">Autor: ${esc(p.autor||'Valdiney Oliver')}</span><time class="related-date">${esc(dataHoraPublicacao(p))}</time></div></div></a>`).join('')}</div></aside></div>`;area.appendChild(visualizacao);banner.style.display='none';document.title=(post.titulo||'Notícia')+' - CavaloGameNews';window.scrollTo(0,0);if(visualizacao.querySelector('.twitter-tweet')){if(window.twttr?.widgets)window.twttr.widgets.load(visualizacao);else if(!document.querySelector('script[data-cgn-x-widget]')){const sc=document.createElement('script');sc.src='https://platform.twitter.com/widgets.js';sc.async=true;sc.dataset.cgnXWidget='1';sc.onload=()=>window.twttr?.widgets?.load(visualizacao);document.head.appendChild(sc);}}}catch(e){console.error(e);restaurar();}}
