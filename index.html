@@ -4133,19 +4133,38 @@ function atributosLinkNoticia(post) {
 }
 
 function formatarDataHoraFortaleza(valor) {
-  let entrada = String(valor || "").trim();
-  let data;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(entrada)) {
-    data = new Date(entrada + "T12:00:00-03:00");
-  } else {
-    const br = entrada.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
-    if (br) data = new Date(`${br[3]}-${br[2]}-${br[1]}T${br[4] || "12"}:${br[5] || "00"}:00-03:00`);
-    else data = entrada ? new Date(entrada) : new Date();
-  }
-  if (Number.isNaN(data.getTime())) data = new Date();
+  const entrada = String(valor || "").trim();
   const opcoesData = { timeZone: "America/Fortaleza", day: "2-digit", month: "long", year: "numeric" };
   const opcoesHora = { timeZone: "America/Fortaleza", hour: "2-digit", minute: "2-digit", hour12: false };
+  let data;
+  let temHorario = false;
+
+  // Datas sem horário não devem receber 12:00 artificialmente.
+  let br = entrada.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (br) {
+    temHorario = br[4] !== undefined;
+    data = new Date(`${br[3]}-${br[2]}-${br[1]}T${br[4] || "00"}:${br[5] || "00"}:${br[6] || "00"}-03:00`);
+  } else {
+    const isoDataHora = entrada.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?$/i);
+    const isoData = entrada.match(/^\d{4}-\d{2}-\d{2}$/);
+    if (isoDataHora) {
+      temHorario = true;
+      // ISO com Z/offset representa um instante; sem offset é horário local de Fortaleza.
+      data = new Date(isoDataHora[5] ? entrada.replace(" ", "T") : `${isoDataHora[1]}T${isoDataHora[2]}:${isoDataHora[3]}:${isoDataHora[4] || "00"}-03:00`);
+    } else if (isoData) {
+      data = new Date(`${entrada}T00:00:00-03:00`);
+    } else {
+      data = entrada ? new Date(entrada) : new Date();
+      temHorario = !!entrada && /T\d{2}:\d{2}|\d{2}:\d{2}/.test(entrada);
+    }
+  }
+
+  if (Number.isNaN(data.getTime())) {
+    data = new Date();
+    temHorario = true;
+  }
   const dataTexto = new Intl.DateTimeFormat("pt-BR", opcoesData).format(data);
+  if (!temHorario) return `Em ${dataTexto}`;
   const horaTexto = new Intl.DateTimeFormat("pt-BR", opcoesHora).format(data);
   return `Em ${dataTexto} às ${horaTexto}`;
 }
