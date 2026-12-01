@@ -5057,12 +5057,37 @@ if (themeToggle) {
     }
   };
 
+  // Recupera a data/hora que o gerar_noticias.py já gravou na página
+  // individual. Assim o index usa o mesmo horário persistido pelo script,
+  // sem inventar 12:00 para notícias que só têm a data no posts.json.
+  async function obterDataPublicacao(post) {
+    const id = String(post?.id || '').trim();
+    if (id) {
+      try {
+        const resposta = await fetch(`noticias/${encodeURIComponent(id)}.html`, { cache: 'no-store' });
+        if (resposta.ok) {
+          const htmlAntigo = await resposta.text();
+          const documento = new DOMParser().parseFromString(htmlAntigo, 'text/html');
+          const dataSalva = documento.querySelector('.info.data-publicacao');
+          const textoSalvo = dataSalva?.textContent?.trim() || '';
+          if (/\bàs\s+\d{1,2}:\d{2}\b/i.test(textoSalvo)) return textoSalvo;
+        }
+      } catch (erro) {
+        console.warn('Não foi possível recuperar a data salva da notícia:', id, erro);
+      }
+    }
+
+    const valor = post.data_publicacao || post.dataPublicacao || post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt;
+    return formatarDataHoraFortaleza(valor);
+  }
+
   async function abrir(id, gravar = true) {
     if (!id) return;
     try {
       const posts = await obterPosts();
       const post = posts.find(p => String(p.id || '').trim() === String(id));
       if (!post) throw new Error('Notícia não encontrada no posts.json');
+      const dataPublicacao = await obterDataPublicacao(post);
 
       if (visualizacao) visualizacao.remove();
       originais.forEach(el => { el.hidden = true; });
@@ -5081,7 +5106,7 @@ if (themeToggle) {
           <div class="category">${esc(categoria)}</div>
           <h1>${esc(post.titulo || 'CavaloGameNews')}</h1>
           <div class="info autor">Autor: ${esc(post.autor || 'Valdiney Oliver')}</div>
-          <div class="info data-publicacao">${esc(formatarDataHoraFortaleza(post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt))}</div>
+          <div class="info data-publicacao">${esc(dataPublicacao)}</div>
         </div>
         ${imagem ? `<img class="cover" src="${esc(imagem)}" alt="${esc(post.titulo || 'Imagem da notícia')}" fetchpriority="high">` : ''}
         <div class="text">${montarConteudo(post)}</div>
