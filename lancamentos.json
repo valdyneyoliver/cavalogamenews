@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-11-29",
+  "atualizado_em": "2026-12-01",
   "fonte": "RAWG",
   "jogos": [
     {
@@ -309,6 +309,34 @@
         "PC"
       ],
       "link_rawg": "https://rawg.io/games/trainwatch"
+    },
+    {
+      "id": 1008979,
+      "nome": "Lords of the Fallen 2",
+      "slug": "lords-of-the-fallen-2-2",
+      "data": "2027-03-31",
+      "data_formatada": "31/03/2027",
+      "imagem": "https://media.rawg.io/media/screenshots/887/887f377d7e4fc503bb345aac6e62eb2a.jpg",
+      "plataformas": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "link_rawg": "https://rawg.io/games/lords-of-the-fallen-2-2"
+    },
+    {
+      "id": 973539,
+      "nome": "No Rest for the Wicked",
+      "slug": "no-rest-for-the-wicked-2024",
+      "data": "2027-03-31",
+      "data_formatada": "31/03/2027",
+      "imagem": "https://media.rawg.io/media/games/209/209e902168fcde856bd22a1bda90013e.jpg",
+      "plataformas": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "link_rawg": "https://rawg.io/games/no-rest-for-the-wicked-2024"
     }
   ]
 }
