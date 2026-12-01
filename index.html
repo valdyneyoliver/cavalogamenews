@@ -4949,13 +4949,23 @@ if (themeToggle) {
   }
 
   function formatarTexto(valor) {
-    let texto = esc(String(valor || '').trim());
+    // Converte links HTML vindos do posts.json para Markdown antes de escapar
+    // o texto. Assim, atributos como target e rel nunca aparecem na página.
+    let bruto = String(valor || '').trim();
+    bruto = bruto.replace(
+      /<a\b[^>]*\bhref\s*=\s*(["'])(https?:\/\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi,
+      (_, aspas, url, nome) => `[${nome.replace(/<[^>]*>/g, '').trim()}](${url})`
+    );
+
+    let texto = esc(bruto);
     texto = texto.replace(/\[verde\]([\s\S]*?)\[\/verde\]/gi, '<span class="texto-verde">$1</span>');
     texto = texto.replace(/\[titulo\]([\s\S]*?)\[\/titulo\]/gi, '<span class="paragrafo-titulo">$1</span>');
+
+    // Primeiro transforma URLs soltas; depois converte os links Markdown.
+    texto = texto.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,
+      (_, inicio, url) => `${inicio}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
     texto = texto.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
       (_, nome, url) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${nome}</a>`);
-    texto = texto.replace(/(https?:\/\/[^\s<]+)/g,
-      url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
     return `<p>${texto}</p>`;
   }
 
