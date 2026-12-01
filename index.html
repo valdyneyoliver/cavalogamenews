@@ -4140,7 +4140,8 @@ function formatarDataHoraFortaleza(valor) {
   let temHorario = false;
 
   // Datas sem horário não devem receber 12:00 artificialmente.
-  let br = entrada.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  // Aceita: 01/12/2026, 01/12/2026 09:30, 01/12/2026 às 09:30 e 01/12/2026 à 09:30.
+  let br = entrada.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:(?:[ T]|\s+à?s\s+)(\d{2}):(\d{2})(?::(\d{2}))?)?$/i);
   if (br) {
     temHorario = br[4] !== undefined;
     data = new Date(`${br[3]}-${br[2]}-${br[1]}T${br[4] || "00"}:${br[5] || "00"}:${br[6] || "00"}-03:00`);
@@ -4351,7 +4352,7 @@ function mostrarDestaque(indice) {
       <div class="featured-overlay">
         <span class="category">${escaparTextoHTML(exibirCategorias(post))}</span>
         <h2>${escaparTextoHTML(post.titulo)}</h2>
-        <div class="date">${escaparTextoHTML(post.data || "")}</div>
+        <div class="date">${escaparTextoHTML(formatarDataHoraFortaleza(post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt))}</div>
         <p>${escaparTextoHTML(post.resumo || "")}</p>
         <span class="read-button">LER NOTÍCIA →</span>
       </div>
@@ -5024,7 +5025,7 @@ if (themeToggle) {
       ${imagem ? `<img src="${esc(imagem)}" alt="${esc(post.titulo || 'Notícia')}" loading="lazy">` : ''}
       <div class="related-content"><div class="category">${esc(categoria)}</div>
       <h3>${esc(post.titulo || 'CavaloGameNews')}</h3>
-      <div class="related-meta"><span class="related-author">Autor: ${esc(post.autor || 'Valdiney')}</span><time class="related-date">${esc(post.data || '')}</time></div></div>
+      <div class="related-meta"><span class="related-author">Autor: ${esc(post.autor || 'Valdiney')}</span><time class="related-date">${esc(formatarDataHoraFortaleza(post.data || post.horario || post.hora || post.data_hora || post.dataHora || post.created_at || post.createdAt))}</time></div></div>
     </a>`;
   }
 
