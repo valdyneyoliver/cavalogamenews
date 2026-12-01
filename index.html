@@ -4182,6 +4182,32 @@ function renderizarPagina(posts, pagina = 1) {
    CARD DE NOTÍCIA
 ===================================================== */
 
+function dataHoraPublicacao(post){
+  // Prioriza campos com data/hora completa. Para timestamps ISO, converte
+  // para o horário de Fortaleza e mostra horas, minutos e segundos.
+  const candidatos=[post.data_publicacao,post.data_hora,post.dataHora,post.timestamp,post.created_at,post.horario,post.hora,post.data];
+  for(const valor of candidatos){
+   if(valor===undefined||valor===null||valor==='')continue;
+   const texto=String(valor).trim();
+   const iso=texto.match(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/);
+   if(iso){
+    const d=new Date(texto);
+    if(!Number.isNaN(d.getTime())){
+     return new Intl.DateTimeFormat('pt-BR',{
+      timeZone:'America/Fortaleza',
+      day:'2-digit',month:'2-digit',year:'numeric',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+     }).format(d).replace(',', ' às');
+    }
+   }
+   // Se o texto já estiver formatado e tiver segundos, preserva-os.
+   if(/\b\d{1,2}:\d{2}:\d{2}\b/.test(texto))return texto;
+   // Não inventa segundos quando o JSON só informa hora e minuto.
+   if(texto)return texto;
+  }
+  return 'Horário não informado';
+ }
+
 function criarCardNoticia(post) {
   const dataPublicacao = dataHoraPublicacao(post);
   const autorPublicacao = String(post.autor || "").trim();
@@ -4849,31 +4875,6 @@ if (themeToggle) {
  let visualizacao=null, postsCache=Array.isArray(window.cgnPosts)?window.cgnPosts:null;
  const originais=Array.from(area.children);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function dataHoraPublicacao(post){
-  // Prioriza campos com data/hora completa. Para timestamps ISO, converte
-  // para o horário de Fortaleza e mostra horas, minutos e segundos.
-  const candidatos=[post.data_publicacao,post.data_hora,post.dataHora,post.timestamp,post.created_at,post.horario,post.hora,post.data];
-  for(const valor of candidatos){
-   if(valor===undefined||valor===null||valor==='')continue;
-   const texto=String(valor).trim();
-   const iso=texto.match(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/);
-   if(iso){
-    const d=new Date(texto);
-    if(!Number.isNaN(d.getTime())){
-     return new Intl.DateTimeFormat('pt-BR',{
-      timeZone:'America/Fortaleza',
-      day:'2-digit',month:'2-digit',year:'numeric',
-      hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
-     }).format(d).replace(',', ' às');
-    }
-   }
-   // Se o texto já estiver formatado e tiver segundos, preserva-os.
-   if(/\b\d{1,2}:\d{2}:\d{2}\b/.test(texto))return texto;
-   // Não inventa segundos quando o JSON só informa hora e minuto.
-   if(texto)return texto;
-  }
-  return 'Horário não informado';
- }
  const idDaRota=()=>{const m=location.hash.match(/^#\/noticia\/([^/?#]+)/);return m?decodeURIComponent(m[1]):'';};
  const urlImagem=v=>{v=String(v||'').trim();if(!v)return '';if(/^(https?:|data:|\/\/)/i.test(v)||v.startsWith('/'))return v;return '/'+v.replace(/^\.\//,'');};
  function youtubeId(v){v=String(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;try{const u=new URL(v);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/embed\/([\w-]+)/);return m?m[1]:'';}catch(e){return '';}}
