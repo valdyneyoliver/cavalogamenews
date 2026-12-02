@@ -1,19 +1,7 @@
 {
-  "atualizado_em": "2026-12-01",
+  "atualizado_em": "2026-12-02",
   "fonte": "RAWG",
   "jogos": [
-    {
-      "id": 998661,
-      "nome": "Beautiful Light",
-      "slug": "beautiful-light",
-      "data": "2026-12-01",
-      "data_formatada": "01/12/2026",
-      "imagem": "https://media.rawg.io/media/screenshots/3c5/3c511506ba31902bbdcbf963219ef77c.jpg",
-      "plataformas": [
-        "PC"
-      ],
-      "link_rawg": "https://rawg.io/games/beautiful-light"
-    },
     {
       "id": 1019381,
       "nome": "SOMBRAS: negative frames",
@@ -67,6 +55,18 @@
       "link_rawg": "https://rawg.io/games/rayman-legends-retold"
     },
     {
+      "id": 1021074,
+      "nome": "Always With You: Meow & Mystery",
+      "slug": "always-with-you-meow-mystery",
+      "data": "2026-12-07",
+      "data_formatada": "07/12/2026",
+      "imagem": "https://media.rawg.io/media/screenshots/dd7/dd77766183d10d2f5a450970502fb5fd.jpg",
+      "plataformas": [
+        "PC"
+      ],
+      "link_rawg": "https://rawg.io/games/always-with-you-meow-mystery"
+    },
+    {
       "id": 1020759,
       "nome": "Elements Destiny",
       "slug": "elements-destiny",
@@ -103,6 +103,18 @@
         "PC"
       ],
       "link_rawg": "https://rawg.io/games/havencraft"
+    },
+    {
+      "id": 1021073,
+      "nome": "Taboo University Book Two",
+      "slug": "taboo-university-book-two",
+      "data": "2026-12-10",
+      "data_formatada": "10/12/2026",
+      "imagem": "https://media.rawg.io/media/screenshots/b55/b55a2ff7380808c2d7bbafd6216cd716.jpg",
+      "plataformas": [
+        "PC"
+      ],
+      "link_rawg": "https://rawg.io/games/taboo-university-book-two"
     },
     {
       "id": 391403,
@@ -204,6 +216,18 @@
         "PC"
       ],
       "link_rawg": "https://rawg.io/games/lelu"
+    },
+    {
+      "id": 1021086,
+      "nome": "PRISON OF HUSKS",
+      "slug": "prison-of-husks",
+      "data": "2027-01-26",
+      "data_formatada": "26/01/2027",
+      "imagem": "https://media.rawg.io/media/screenshots/089/089b680269e48c537ec1a7cb73177ff9.jpg",
+      "plataformas": [
+        "PC"
+      ],
+      "link_rawg": "https://rawg.io/games/prison-of-husks"
     },
     {
       "id": 1019941,
