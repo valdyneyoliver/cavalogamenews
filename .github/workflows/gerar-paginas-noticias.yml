@@ -1,0 +1,44 @@
+name: Gerar páginas das notícias (prévia Discord)
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "posts.json"
+      - "index.html"
+      - "gerar_paginas_noticias.py"
+      - ".github/workflows/gerar-paginas-noticias.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar-paginas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Gerar páginas HTML com Open Graph
+        run: python gerar_paginas_noticias.py
+
+      - name: Salvar páginas geradas no GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add noticias/
+          if git diff --cached --quiet; then
+            echo "Nenhuma página nova ou alterada."
+          else
+            git commit -m "Atualiza páginas das notícias para prévias sociais"
+            git push
+          fi
