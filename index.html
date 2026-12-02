@@ -3469,6 +3469,51 @@ body.modo-claro .cgn-article-view .info,body.modo-claro .cgn-article-view .relat
     }
   }
 
+
+
+/* Efeito ao passar o mouse nas notícias relacionadas dentro dos artigos. */
+.cgn-article-view .related-card{
+  position:relative;
+  transform:translateY(0);
+  border-color:#26382d;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background-color .28s ease;
+  will-change:transform;
+}
+.cgn-article-view .related-card img{
+  transition:transform .4s ease,filter .4s ease;
+}
+.cgn-article-view .related-content h3{
+  transition:color .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .cgn-article-view .related-card:hover{
+    transform:translateY(-6px);
+    border-color:#00e887;
+    box-shadow:0 10px 26px rgba(0,232,135,.16),0 4px 12px rgba(0,0,0,.22);
+    background-color:#19271e;
+  }
+  .cgn-article-view .related-card:hover img{
+    transform:scale(1.045);
+    filter:brightness(1.08);
+  }
+  .cgn-article-view .related-card:hover .related-content h3{
+    color:#00e887;
+  }
+}
+body.modo-claro .cgn-article-view .related-card{
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background-color .28s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  body.modo-claro .cgn-article-view .related-card:hover{
+    background-color:#fff;
+    box-shadow:0 10px 26px rgba(0,150,85,.13),0 4px 12px rgba(0,0,0,.08);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .cgn-article-view .related-card,.cgn-article-view .related-card img,.cgn-article-view .related-content h3{transition:none!important}
+  .cgn-article-view .related-card:hover{transform:none!important}
+  .cgn-article-view .related-card:hover img{transform:none!important}
+}
 </style>
 
 </head>
