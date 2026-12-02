@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f14">
+<title>Fortnite Infinite: Epic Games revela nova fase do Battle Royale com mapa inédito - CavaloGameNews</title>
+<meta name="description" content="A Epic Games revelou Fortnite Infinite: Season 1, uma nova fase do Battle Royale que estreia em 5 de dezembro de 2026. A atualização apresenta um mapa inédito, mudanças na identidade do jogo e possíveis novidades de movimentação, incluindo primeira pessoa e Wall Running.">
+<link rel="icon" type="image/png" href="../img/logo_cavalo.png">
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2309633346352325" crossorigin="anonymous"></script>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8CNXSR7BXS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8CNXSR7BXS');
+</script>
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fortnite Infinite: Epic Games revela nova fase do Battle Royale com mapa inédito">
+<meta property="og:description" content="A Epic Games revelou Fortnite Infinite: Season 1, uma nova fase do Battle Royale que estreia em 5 de dezembro de 2026. A atualização apresenta um mapa inédito, mudanças na identidade do jogo e possíveis novidades de movimentação, incluindo primeira pessoa e Wall Running.">
+<meta property="og:image" content="https://pbs.twimg.com/media/HYYT3GqbwAAthiC?format=jpg&amp;name=large">
+<meta property="og:url" content="https://cavalogamenews.com.br/noticias/fortnite-infinite-season-1-novo-mapa-battle-royale.html">
+<meta property="og:site_name" content="CavaloGameNews">
+
+<!-- X/Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fortnite Infinite: Epic Games revela nova fase do Battle Royale com mapa inédito">
+<meta name="twitter:description" content="A Epic Games revelou Fortnite Infinite: Season 1, uma nova fase do Battle Royale que estreia em 5 de dezembro de 2026. A atualização apresenta um mapa inédito, mudanças na identidade do jogo e possíveis novidades de movimentação, incluindo primeira pessoa e Wall Running.">
+<meta name="twitter:image" content="https://pbs.twimg.com/media/HYYT3GqbwAAthiC?format=jpg&amp;name=large">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --surface: #111820;
+  --surface-2: #171f28;
+  --text: #f2f5f7;
+  --muted: #a2adb8;
+  --border: #26313b;
+  --accent: #00e887;
+  --accent-strong: #00c875;
+  --shadow: 0 14px 38px rgba(0,0,0,.22);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f5f7;
+  --surface: #ffffff;
+  --surface-2: #f7f9fa;
+  --text: #18212a;
+  --muted: #687581;
+  --border: #dce3e8;
+  --accent: #008f55;
+  --accent-strong: #007747;
+  --shadow: 0 14px 38px rgba(20,35,45,.08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  transition: background .2s ease, color .2s ease;
+}
+a { color: inherit; }
+.site-header {
+  background: var(--surface);
+  border-bottom: 3px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+.header-inner {
+  width: min(1200px, 92%);
+  min-height: 10px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 6px 0;
+}
+.brand { display: inline-flex; align-items: center; text-decoration: none; min-width: 0; }
+.brand img { display: block; width: min(400px, 100%); max-height: 40px; object-fit: contain; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.theme-toggle, .home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.theme-toggle:hover, .home-button:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.support-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.support-overlay.is-open {
+  display: flex;
+}
+
+.support-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.support-modal h2 {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 25px;
+}
+
+.support-modal p {
+  line-height: 1.6;
+}
+
+.support-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.pix-key {
+  display: block;
+  margin: 20px 0 14px;
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 700;
+  user-select: all;
+}
+
+.pix-qrcode {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  margin: 18px auto;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.copy-pix-button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #06140d;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-pix-button:hover {
+  filter: brightness(1.08);
+}
+
+.pix-feedback {
+  min-height: 24px;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.support-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: #06140d;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+
+.support-button:hover {
+  background: var(--accent-strong);
+  transform: translateY(-2px);
+}
+.theme-toggle:focus-visible, .home-button:focus-visible,
+.support-button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.page-wrap { width: min(1200px, 92%); margin: 32px auto 56px; }
+.breadcrumbs { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+.breadcrumbs a { color: var(--accent); text-decoration: none; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px; align-items: start; }
+.article-card, .sidebar-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.article-head { padding: 28px 30px 8px; }
+.category {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.13;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.info { color: var(--muted); font-size: 13px; }
+.cover {
+  display: block;
+  width: calc(100% - 60px);
+  max-height: 560px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 22px 30px 28px;
+  background: var(--surface-2);
+}
+.text { padding: 0 30px 30px; overflow-wrap: anywhere; }
+.text p {
+  margin: 0 0 22px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.85;
+}
+.text p a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.text p a:hover { color: var(--accent-strong); }
+.texto-verde { color: var(--accent); font-weight: 800; }
+.paragrafo-titulo { display:block; color:var(--accent); font-weight:800; font-size:1.08em; margin:18px 0 8px; }
+.paragrafo-titulo {
+  display: block;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.content-image { width: 100%; margin: 28px auto; text-align: center; }
+.content-image img { width: 100%; height: auto; display: block; border-radius: 12px; }
+.content-image figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.video-container {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 28px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+.video-container iframe, .video-container video {
+  display: block; width: 100%; height: 100%; border: 0;
+}
+.video-container video { object-fit: contain; }
+.x-container { width: 100%; max-width: 650px; margin: 28px auto; }
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 11px 16px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #06140d;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .18s ease, background .18s ease;
+}
+.back-button:hover { background: var(--accent-strong); transform: translateY(-2px); }
+.source-button { display: inline-flex; align-items: center; margin: 0 10px 12px 0; padding: 11px 16px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); font-weight: 800; text-decoration: none; }
+.source-button:hover { background: var(--accent); color: #06140d; }
+.sidebar-card { padding: 20px; position: sticky; top: 20px; }
+.sidebar-title {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 19px;
+  line-height: 1.3;
+}
+.sidebar-title::before { content: ""; display: inline-block; width: 4px; height: 19px; background: var(--accent); border-radius: 3px; margin-right: 9px; vertical-align: -3px; }
+.related-list { display: grid; gap: 14px; }
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.related-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.related-card img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 9px 9px 0 0;
+  background: var(--border);
+}
+.related-content { min-width: 0; }
+.related-content .category { color: var(--accent) !important; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+.related-date { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.related-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; padding-top:7px; border-top:1px solid var(--border); color:var(--muted); font-size:10px; }
+.related-meta .related-date { margin:0; white-space:nowrap; }
+.related-content h3 { font-size: 16px; line-height: 1.3; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.related-author::before, .related-meta::before { content: none !important; display: none !important; }
+.more-news {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.more-news h2 { color: var(--accent); margin: 0 0 16px; font-size: 22px; }
+.more-news .related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.more-news .related-card { display: block; padding: 0; overflow: hidden; }
+.more-news .related-card img { width: 100%; height: 135px; border-radius: 0; }
+.more-news .related-content { padding: 12px; }
+footer {
+  padding: 28px 4%;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 275px; gap: 18px; }
+  .article-head { padding: 24px 24px 8px; }
+  .cover { width: calc(100% - 48px); margin: 20px 24px 24px; }
+  .text { padding: 0 24px 24px; }
+  .sidebar-card { padding: 15px; }
+  .related-card { display: flex; flex-direction: column; gap: 0; }
+  .related-card img { width: 100%; height: 170px; }
+}
+@media (max-width: 760px) {
+  .header-inner { width: 92%; min-height: 0; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
+  .brand { flex: 1 1 100%; justify-content: center; }
+  .brand img { width: min(260px, 82vw); max-height: 66px; }
+  .header-actions { width: 100%; justify-content: space-between; }
+  .page-wrap { margin-top: 22px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar-card { position: static; }
+  .related-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .related-card { display: block; padding: 0; overflow: hidden; }
+  .related-card img { width: 100%; height: 115px; border-radius: 0; }
+  .related-content { padding: 10px; }
+  .related-content h3 { font-size: 13px; }
+  .more-news .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .page-wrap { width: 94%; }
+  .article-head { padding: 21px 17px 5px; }
+  h1 { font-size: 29px; }
+  .cover { width: calc(100% - 34px); margin: 17px 17px 22px; border-radius: 9px; }
+  .text { padding: 0 17px 22px; }
+  .text p { font-size: 16px; line-height: 1.8; margin-bottom: 19px; }
+  .paragrafo-titulo { font-size: 19px; }
+  .related-list { grid-template-columns: minmax(0, 1fr); }
+  .related-card { display: flex; flex-direction: column; }
+  .related-card img { width: 100%; height: 170px; border-radius: 9px 9px 0 0; }
+  .more-news .related-grid { grid-template-columns: minmax(0, 1fr); }
+  .more-news .related-card { display: grid; grid-template-columns: 105px minmax(0, 1fr); }
+  .more-news .related-card img { width: 105px; height: 88px; }
+  .theme-toggle, .home-button { font-size: 13px; padding: 9px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html" aria-label="CavaloGameNews - página inicial">
+      <img src="../img/logo.png" alt="CavaloGameNews">
+    </a>
+    <div class="header-actions">
+  <a class="home-button" href="../index.html">← Página inicial</a>
+
+  <button class="support-button" id="supportButton" type="button">
+    💚 Apoie
+  </button>
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema">
+    <span id="themeIcon" aria-hidden="true">☀</span>
+    <span id="themeLabel">Tema claro</span>
+  </button>
+</div>
+  </div>
+</header>
+<div class="support-overlay" id="supportOverlay" aria-hidden="true">
+  <div class="support-modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <button class="support-close" id="supportClose" type="button" aria-label="Fechar janela">×</button>
+
+    <h2 id="supportTitle">💚 Apoie o CavaloGameNews</h2>
+
+    <p>
+      Gostou das notícias? Ajude a manter o CavaloGameNews no ar
+      e a trazer mais novidades sobre o mundo dos games!
+    </p>
+
+    <p>Você pode contribuir com qualquer valor usando Pix.</p>
+
+    <span class="pix-key" id="pixKey">valdyneyoliver@gmail.com</span>
+
+    <img
+  class="pix-qrcode"
+  src="../img/qrcode_pix_cavalogamenews.png"
+  alt="QR Code Pix para apoiar o CavaloGameNews"
+  loading="lazy"
+>
+
+    <button class="copy-pix-button" id="copyPix" type="button">
+      Copiar chave Pix
+    </button>
+
+    <p class="pix-feedback" id="pixFeedback" aria-live="polite"></p>
+  </div>
+</div>
+
+<main class="page-wrap">
+  <div class="breadcrumbs"><a href="../index.html">Início</a> / Notícias · Game · PC · PlayStation · Xbox · Nintendo</div>
+  <div class="layout">
+    <article class="article-card">
+      <div class="article-head">
+        <div class="category">Notícias · Game · PC · PlayStation · Xbox · Nintendo</div>
+        <h1>Fortnite Infinite: Epic Games revela nova fase do Battle Royale com mapa inédito</h1>
+        
+    <div class="info autor">Autor: valdiney</div>
+    <div class="info data-publicacao">Em 2 de dezembro de 2026 às 11:57</div>
+    
+      </div>
+      <img class="cover" src="https://pbs.twimg.com/media/HYYT3GqbwAAthiC?format=jpg&amp;name=large" alt="Fortnite Infinite: Epic Games revela nova fase do Battle Royale com mapa inédito" fetchpriority="high">
+      <div class="text">
+        <p>A Epic Games revelou oficialmente Fortnite Infinite: Season 1, a próxima grande fase de seu popular Battle Royale. A novidade marca uma transformação na estrutura do jogo após o encerramento do Capítulo 7, deixando para trás o tradicional sistema de capítulos numerados.</p>
+<p>Com lançamento previsto para 5 de dezembro de 2026, a nova temporada promete apresentar uma realidade completamente diferente, acompanhada de um mapa inédito, personagens e mudanças na experiência de jogo.</p>
+<p>A apresentação utiliza a frase &quot;The future has a beginning&quot; (O futuro tem um começo), indicando o início de uma nova etapa para a franquia. A mudança também representa uma reformulação na maneira como a Epic Games organiza e apresenta as grandes atualizações do Battle Royale.</p>
+
+<div class="x-container">
+  <blockquote class="twitter-tweet"><a href="https://x.com/Fortnite/status/2127409715789652069"></a></blockquote>
+</div>
+<p>─────────────</p>
+<p><span class="texto-verde">Fortnite deixa para trás os capítulos numerados</span></p>
+<p>Uma das mudanças mais importantes é a adoção do nome Fortnite Infinite. Em vez de continuar com a sequência tradicional de capítulos numerados, a Epic Games parece estar adotando uma identidade própria para essa nova fase, mantendo a numeração das temporadas.</p>
+<p>Com isso, a primeira temporada dessa nova estrutura será chamada de Infinite Season 1. A proposta indica uma nova organização para o futuro do jogo, sem seguir necessariamente o formato utilizado desde os primeiros capítulos.</p>
+<p>A mudança também pode facilitar a construção de uma identidade própria para as próximas fases do Battle Royale, permitindo que a Epic apresente transformações maiores sem depender da estrutura anterior.</p>
+<p>─────────────</p>
+<p><span class="texto-verde">Novo mapa apresenta uma realidade diferente</span></p>
+<p>A Epic Games também revelou uma primeira imagem do novo mapa, mostrando um cenário com diferentes biomas e paisagens. A prévia apresenta florestas coloridas, rios, regiões montanhosas e áreas cobertas de neve.</p>
+<p>Um dos elementos mais chamativos é uma enorme estrutura semelhante a uma muralha, que atravessa parte da paisagem e separa diferentes regiões do território. A construção aparece como um dos principais destaques visuais do mapa.</p>
+<p>A imagem também apresenta um símbolo de infinito brilhante no céu, reforçando a identidade visual de Fortnite Infinite e a ideia de uma nova realidade dentro do universo do jogo.</p>
+<p>Embora a prévia revele diferentes áreas do cenário, a Epic Games ainda não apresentou todos os detalhes sobre os pontos de interesse, localidades e possíveis mudanças na exploração do mapa.</p>
+<p>─────────────</p>
+<p><span class="texto-verde">Novos personagens aparecem na apresentação</span></p>
+<p>A arte promocional também oferece pistas sobre personagens que poderão aparecer na primeira temporada. Entre os destaques estão figuras conhecidas da comunidade, mas com visuais diferentes dos tradicionais.</p>
+<p>- Brite Bomber: aparece com uma aparência renovada, utilizando roupas inspiradas em uma versão de super-heroína.</p>
+<p>- Peely: surge com um visual mais sombrio e modificado.</p>
+<p>- Outros dois personagens também aparecem na imagem promocional, mas ainda não tiveram suas identidades detalhadas.</p>
+<p>Até o momento, a Epic Games não confirmou oficialmente todos os personagens que farão parte do Passe de Batalha. Mais informações sobre as skins e os conteúdos cosméticos devem ser apresentadas posteriormente.</p>
+<p>─────────────</p>
+<p><span class="texto-verde">Primeira pessoa e movimentação na parede</span></p>
+<p>Outras prévias divulgadas pela Epic Games também começaram a revelar possíveis novidades relacionadas à jogabilidade. Entre os recursos destacados estão uma perspectiva em primeira pessoa e a movimentação conhecida como Wall Running.</p>
+<p>O Wall Running permite que o personagem corra pelas paredes, acrescentando novas possibilidades de movimentação durante as partidas. Caso essas mecânicas sejam implementadas conforme indicado pelas prévias, poderão modificar a maneira como os jogadores atravessam o mapa e participam dos confrontos.</p>
+<p>A perspectiva em primeira pessoa também representa uma possível mudança importante para a experiência tradicional do Battle Royale. Entretanto, ainda será necessário aguardar a apresentação completa para entender como esses recursos funcionarão e em quais situações estarão disponíveis.</p>
+<p>─────────────</p>
+<p><span class="texto-verde">Quando começa Fortnite Infinite: Season 1?</span></p>
+<p>A nova fase de Fortnite está prevista para 5 de dezembro de 2026, após o evento especial Out of Time, que marcará o encerramento do Capítulo 7.</p>
+<p>O evento está programado para começar às 16h, no horário de Brasília. Depois da apresentação, o jogo passará pelo período de manutenção necessário para preparar os servidores e disponibilizar a nova temporada.</p>
+<p>A chegada de Infinite Season 1 marcará a transição para o novo formato do Battle Royale, trazendo o mapa inédito e a identidade visual apresentada pela Epic Games.</p>
+<p>─────────────</p>
+<p><span class="texto-verde">Uma nova era para Fortnite</span></p>
+<p>Com Fortnite Infinite, a Epic Games prepara uma das mudanças mais importantes na estrutura do Battle Royale. O novo mapa, a identidade visual renovada e as possíveis novidades de movimentação indicam uma reformulação significativa da experiência.</p>
+<p>A substituição do sistema tradicional de capítulos também cria uma nova etapa para a organização das temporadas e dos conteúdos futuros. A expectativa agora fica em torno da apresentação completa da primeira temporada e de como as mudanças serão aplicadas nas partidas.</p>
+<p>Mais informações sobre o Passe de Batalha, personagens, mecânicas e demais novidades deverão ser reveladas nos próximos dias.</p>
+<p>─────────────</p>
+<p><span class="texto-verde"><a href="https://x.com/Fortnite/status/2127409715789652069" target="_blank" rel="noopener noreferrer">Fonte: Epic Games — materiais promocionais oficiais de Fortnite Infinite</a></span></p>
+
+        
+        
+        <a class="back-button" href="../index.html">← Voltar para as notícias</a>
+      </div>
+    </article>
+
+    <aside class="sidebar-card" aria-label="Últimas notícias" data-current-news-id="fortnite-infinite-season-1-novo-mapa-battle-royale">
+      <h2 class="sidebar-title">Últimas notícias</h2>
+      <div class="related-list">
+        
+<a href="../?noticia=arkane-marvels-blade-acordo-salvar-estudio" class="related-card">
+  <img src="https://xboxwire.thesourcemediaassets.com/sites/8/2023/12/BLADE-0d1fd1a567962174253b-21a02db7d3a1296b406c.jpg" alt="Arkane pode estar perto de fechar acordo para salvar o estúdio e continuar o desenvolvimento de Marvel&#x27;s Blade" loading="lazy">
+  <div class="related-content">
+    <div class="category">Notícias · Game · PC · Xbox</div>
+    <h3>Arkane pode estar perto de fechar acordo para salvar o estúdio e continuar o desenvolvimento de Marvel&#x27;s Blade</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">01/12/2026 às 16:24</time>
+    </div>
+  </div>
+</a>
+
+<a href="../?noticia=xbox-game-pass-dlcs-premium-bethesda-dezembro-2026" class="related-card">
+  <img src="https://cms-assets.xboxservices.com/assets/ed/f8/edf81edb-011f-4499-b73a-b6243e9340d3.jpg?n=Ultimate-DayOne_Tulip_V2.jpg&amp;q=90&amp;o=f&amp;w=562&amp;h=316" alt="Xbox Game Pass receberá DLCs Premium de jogos da Bethesda em 17 de dezembro" loading="lazy">
+  <div class="related-content">
+    <div class="category">Notícias · Game · Xbox · PC</div>
+    <h3>Xbox Game Pass receberá DLCs Premium de jogos da Bethesda em 17 de dezembro</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">01/12/2026 às 15:41</time>
+    </div>
+  </div>
+</a>
+
+<a href="../?noticia=xbox-game-pass-novidades-dezembro-2026-jogos" class="related-card">
+  <img src="https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/XGP_ComingSoon011226_16x9_FBXTH_N_CW90_GBL_MGP_N_N_1_EN-US-441f6a9e568cdcc928ff-1536x864.jpg" alt="Xbox Game Pass anuncia novidades de dezembro de 2026; confira os jogos" loading="lazy">
+  <div class="related-content">
+    <div class="category">Notícias · Game · Xbox · PC</div>
+    <h3>Xbox Game Pass anuncia novidades de dezembro de 2026; confira os jogos</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">01/12/2026 às 13:50</time>
+    </div>
+  </div>
+</a>
+
+<a href="../?noticia=gta-6-pode-receber-expansoes-conteudos-alem-do-online" class="related-card">
+  <img src="https://www.rockstargames.com/VI/_next/static/media/Lucia_Caminos_14.0.6_io7qeozm6.jpg?akim=1&amp;imdensity=1&amp;imwidth=3840" alt="GTA 6 pode receber expansões e novos conteúdos além do modo Online" loading="lazy">
+  <div class="related-content">
+    <div class="category">Notícias · Game · PlayStation · Xbox</div>
+    <h3>GTA 6 pode receber expansões e novos conteúdos além do modo Online</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">01/12/2026 às 13:50</time>
+    </div>
+  </div>
+</a>
+
+<a href="../?noticia=helldivers-2-helldrivers-essential-warbond" class="related-card">
+  <img src="https://pbs.twimg.com/media/HYdL9mDawAA-qhy?format=jpg&amp;name=large" alt="Helldivers 2 anuncia Helldrivers, novo Essential Warbond que chega em 8 de dezembro" loading="lazy">
+  <div class="related-content">
+    <div class="category">Game · PC · PlayStation · Xbox</div>
+    <h3>Helldivers 2 anuncia Helldrivers, novo Essential Warbond que chega em 8 de dezembro</h3>
+    <div class="related-meta">
+      <span class="related-author">Autor: valdiney</span>
+      <time class="related-date">01/12/2026 às 12:02</time>
+    </div>
+  </div>
+</a>
+
+      </div>
+    </aside>
+  </div>
+
+</main>
+
+<footer>
+    © 2026 CavaloGameNews — Todos os direitos reservados. |
+    <a href="../politica-de-privacidade.html">Política de Privacidade</a>
+</footer>
+
+<script>
+(function() {
+  const root = document.documentElement;
+  const button = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  const label = document.getElementById('themeLabel');
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    const light = theme === 'light';
+    icon.textContent = light ? '☾' : '☀';
+    label.textContent = light ? 'Tema escuro' : 'Tema claro';
+    button.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
+    try { localStorage.setItem('cgn-theme', theme); } catch (e) {}
+  }
+
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('cgn-theme') || 'dark'; } catch (e) {}
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+  button.addEventListener('click', function() {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+<script>
+(function() {
+  const openButton = document.getElementById('supportButton');
+  const overlay = document.getElementById('supportOverlay');
+  const closeButton = document.getElementById('supportClose');
+  const copyButton = document.getElementById('copyPix');
+  const pixKey = document.getElementById('pixKey');
+  const feedback = document.getElementById('pixFeedback');
+
+  if (!openButton || !overlay || !closeButton || !copyButton) return;
+
+  function openModal() {
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeButton.focus();
+  }
+
+  function closeModal() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    openButton.focus();
+  }
+
+  openButton.addEventListener('click', openModal);
+  closeButton.addEventListener('click', closeModal);
+
+  overlay.addEventListener('click', function(event) {
+    if (event.target === overlay) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && overlay.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
+
+  copyButton.addEventListener('click', async function() {
+    try {
+      await navigator.clipboard.writeText(pixKey.textContent.trim());
+      feedback.textContent = 'Chave Pix copiada com sucesso!';
+    } catch (error) {
+      feedback.textContent = 'Não foi possível copiar automaticamente. Selecione a chave e copie manualmente.';
+    }
+  });
+})();
+</script>
+
+<script>
+/* Atualiza somente a lista "Últimas notícias" com o posts.json mais recente.
+   Se a rede falhar, os cards já gerados continuam visíveis como alternativa. */
+(async function() {
+  const aside = document.querySelector('.sidebar-card[aria-label="Últimas notícias"]');
+  if (!aside) return;
+
+  const list = aside.querySelector('.related-list');
+  if (!list) return;
+
+  const currentId = aside.dataset.currentNewsId || '';
+
+  function imagemDaNoticia(valor) {
+    const imagem = String(valor || '').trim();
+    if (!imagem) return '';
+    if (/^(https?:|data:)/i.test(imagem) || imagem.startsWith('//') || imagem.startsWith('/')) return imagem;
+    if (imagem.startsWith('../')) return imagem;
+    return '../' + (imagem.startsWith('./') ? imagem.slice(2) : imagem);
+
+  function categoriaDaNoticia(valor) {
+    if (Array.isArray(valor)) return valor.filter(Boolean).join(' · ') || 'Notícia';
+    return String(valor || 'Notícia');
+  }
+
+  try {
+    const resposta = await fetch('../posts.json?at=' + Date.now(), { cache: 'no-store' });
+    if (!resposta.ok) throw new Error('Não foi possível carregar posts.json');
+
+    const posts = await resposta.json();
+    if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
+
+    const recentes = posts
+      .filter(post => post && String(post.id || '').trim() && String(post.id).trim() !== currentId)
+      .slice(0, 5);
+
+    const fragmento = document.createDocumentFragment();
+
+    recentes.forEach(post => {
+      const id = String(post.id).trim();
+      const titulo = String(post.titulo || 'CavaloGameNews');
+      const card = document.createElement('a');
+      card.className = 'related-card';
+      card.href = '../?noticia=' + encodeURIComponent(id);
+
+      const img = document.createElement('img');
+      img.src = imagemDaNoticia(post.imagem);
+      img.alt = titulo;
+      img.loading = 'lazy';
+      card.appendChild(img);
+
+      const conteudo = document.createElement('div');
+      conteudo.className = 'related-content';
+
+      const categoria = document.createElement('div');
+      categoria.className = 'category';
+      categoria.textContent = categoriaDaNoticia(post.categoria);
+      conteudo.appendChild(categoria);
+
+      const tituloElemento = document.createElement('h3');
+      tituloElemento.textContent = titulo;
+      conteudo.appendChild(tituloElemento);
+
+      const meta = document.createElement('div');
+      meta.className = 'related-meta';
+
+      const autor = document.createElement('span');
+      autor.className = 'related-author';
+      autor.textContent = 'Autor: ' + String(post.autor || 'Valdiney');
+
+      const data = document.createElement('time');
+      data.className = 'related-date';
+      data.textContent = String(post.data || '');
+
+      meta.appendChild(autor);
+      meta.appendChild(data);
+      conteudo.appendChild(meta);
+      card.appendChild(conteudo);
+      fragmento.appendChild(card);
+    });
+
+    list.replaceChildren(fragmento);
+  } catch (erro) {
+    console.warn('CavaloGameNews: mantendo a lista de notícias já gerada.', erro);
+  }
+})();
+</script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+</body>
+</html>
