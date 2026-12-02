@@ -33,10 +33,11 @@ def article_id(post):
 
 
 def article_url(post):
-    slug = article_id(post)
+    # Usa o slug da notícia, se existir; caso contrário, usa o id.
+    slug = str(post.get("slug") or article_id(post)).strip()
 
     if slug:
-        return f"{BASE_URL}?noticia={quote(slug)}"
+        return f"{BASE_URL}noticias/{quote(slug, safe='-._~')}.html"
 
     return BASE_URL
 
