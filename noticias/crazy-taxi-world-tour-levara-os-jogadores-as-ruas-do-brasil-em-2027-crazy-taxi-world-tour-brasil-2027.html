@@ -3361,6 +3361,111 @@ body.modo-claro .cgn-article-view .info,body.modo-claro .cgn-article-view .relat
       .cgn-footer-bottom { margin-top: 30px; line-height: 1.6; }
     }
 
+
+  /* =====================================================
+     LEITURA DAS NOTÍCIAS — TIPOGRAFIA MAIS CONFORTÁVEL
+     Alterações limitadas ao conteúdo dos artigos.
+  ===================================================== */
+  .cgn-article-view .article-head h1 {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+  }
+
+  .cgn-article-view .text {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 18px;
+    line-height: 1.9;
+    color: #dce6df;
+    letter-spacing: 0;
+  }
+
+  .cgn-article-view .text p {
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.9;
+    margin: 0 0 24px;
+    color: inherit;
+  }
+
+  .cgn-article-view .text h2,
+  .cgn-article-view .text h3,
+  .cgn-article-view .text .paragrafo-titulo {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .cgn-article-view .text h2 {
+    font-size: 25px;
+    margin: 34px 0 14px;
+    color: #00e887;
+  }
+
+  .cgn-article-view .text h3 {
+    font-size: 21px;
+    margin: 28px 0 12px;
+    color: #f2f7f3;
+  }
+
+  .cgn-article-view .text li {
+    margin-bottom: 10px;
+    line-height: 1.8;
+  }
+
+  .cgn-article-view .text blockquote {
+    margin: 24px 0;
+    padding: 16px 20px;
+    border-left: 3px solid #00e887;
+    background: rgba(0, 232, 135, .06);
+    border-radius: 0 8px 8px 0;
+    line-height: 1.8;
+  }
+
+  body.modo-claro .cgn-article-view .text {
+    color: #354139;
+  }
+
+  body.modo-claro .cgn-article-view .text h3 {
+    color: #202820;
+  }
+
+  @media (max-width: 600px) {
+    .cgn-article-view .article-head {
+      padding: 23px 19px 10px;
+    }
+
+    .cgn-article-view .article-head h1 {
+      font-size: 27px;
+      line-height: 1.22;
+    }
+
+    .cgn-article-view .text {
+      padding: 0 19px 24px;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .cgn-article-view .text p {
+      font-size: 17px;
+      line-height: 1.85;
+      margin-bottom: 21px;
+    }
+
+    .cgn-article-view .text h2 {
+      font-size: 22px;
+      margin-top: 29px;
+    }
+
+    .cgn-article-view .text h3 {
+      font-size: 19px;
+      margin-top: 24px;
+    }
+  }
+
 </style>
 
 
