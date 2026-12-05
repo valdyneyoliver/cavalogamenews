@@ -5570,6 +5570,14 @@ if (themeToggle) {
 
 
 
+<script>
+  // Impede o menu de contexto apenas sobre imagens do site.
+  document.addEventListener('contextmenu', function (event) {
+    if (event.target.closest('img')) {
+      event.preventDefault();
+    }
+  });
+</script>
 
 </body>
 
