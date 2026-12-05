@@ -3511,6 +3511,206 @@ body.modo-claro .cgn-article-view .related-card{
   .cgn-article-view .related-card:hover{transform:none!important}
   .cgn-article-view .related-card:hover img{transform:none!important}
 }
+
+
+    /* =====================================================
+       LATERAL DIREITA — VISUAL RENOVADO
+       Mantém os mesmos dados, filtros, links e carregamento.
+    ===================================================== */
+    .home-sidebar {
+      gap: 20px;
+    }
+    .home-sidebar .release-calendar,
+    .home-sidebar .free-games-box {
+      position: relative;
+      isolation: isolate;
+      padding: 20px !important;
+      border: 1px solid rgba(105, 145, 118, .25);
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(0, 232, 135, .10), transparent 48%),
+        linear-gradient(145deg, #121c16 0%, #0b120e 100%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.035);
+      transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+    }
+    .home-sidebar .release-calendar:hover,
+    .home-sidebar .free-games-box:hover {
+      border-color: rgba(0, 232, 135, .48);
+      box-shadow: 0 18px 42px rgba(0,0,0,.34), 0 0 24px rgba(0,232,135,.07);
+      transform: translateY(-2px);
+    }
+    .home-sidebar .release-header,
+    .home-sidebar .free-games-header {
+      margin-bottom: 16px;
+    }
+    .home-sidebar .release-title,
+    .home-sidebar .free-games-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 7px;
+      color: #f2faf5;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.035em;
+    }
+    .home-sidebar .release-title::before {
+      content: "";
+      width: 4px;
+      height: 21px;
+      flex: 0 0 4px;
+      border-radius: 5px;
+      background: #00e887;
+      box-shadow: 0 0 12px rgba(0,232,135,.55);
+    }
+    .home-sidebar .free-games-title::before {
+      content: "";
+      width: 4px;
+      height: 21px;
+      flex: 0 0 4px;
+      border-radius: 5px;
+      background: #00e887;
+      box-shadow: 0 0 12px rgba(0,232,135,.55);
+    }
+    .home-sidebar .release-subtitle,
+    .home-sidebar .free-games-subtitle {
+      margin: 0;
+      color: #9eada3;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .home-sidebar .release-filters {
+      gap: 7px;
+      margin: 0 0 15px;
+    }
+    .home-sidebar .release-filter {
+      min-height: 29px;
+      padding: 6px 11px;
+      border: 1px solid rgba(145,170,151,.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,.035);
+      color: #c7d3cb;
+      font-size: 10px;
+      font-weight: 700;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .home-sidebar .release-filter:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0,232,135,.65);
+      background: rgba(0,232,135,.09);
+      color: #00e887;
+    }
+    .home-sidebar .release-filter.active {
+      border-color: #00e887;
+      background: linear-gradient(135deg, #00e887, #00c875);
+      color: #06140c;
+      box-shadow: 0 4px 14px rgba(0,232,135,.20);
+    }
+    .home-sidebar .release-games {
+      gap: 10px;
+      padding: 2px 3px 2px 1px;
+    }
+    .home-sidebar .release-card {
+      border: 1px solid rgba(145,170,151,.20);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,.20);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .home-sidebar .release-card:hover {
+      transform: translateX(3px);
+      border-color: rgba(0,232,135,.75);
+      box-shadow: 0 7px 20px rgba(0,0,0,.3), 0 0 13px rgba(0,232,135,.09);
+    }
+    .home-sidebar .release-date {
+      border: 1px solid rgba(0,232,135,.45);
+      border-radius: 5px;
+      background: rgba(0,18,10,.88);
+      color: #6dffb8;
+      font-weight: 800;
+    }
+    .home-sidebar .release-name {
+      color: #f4faf6;
+      font-weight: 750;
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
+    }
+    .home-sidebar .release-platform {
+      border-radius: 5px;
+    }
+    .home-sidebar .free-games-list {
+      gap: 10px;
+    }
+    .home-sidebar .free-game-card {
+      height: 172px;
+      border: 1px solid rgba(145,170,151,.22);
+      border-radius: 12px;
+      background: #0b110d;
+      box-shadow: 0 7px 18px rgba(0,0,0,.24);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .home-sidebar .free-game-card img {
+      transition: transform .45s ease, filter .3s ease;
+    }
+    .home-sidebar .free-game-card::after {
+      background: linear-gradient(180deg, rgba(0,0,0,.02) 10%, rgba(0,0,0,.22) 42%, rgba(0,0,0,.94) 100%);
+    }
+    .home-sidebar .free-game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,232,135,.75);
+      box-shadow: 0 12px 25px rgba(0,0,0,.34), 0 0 16px rgba(0,232,135,.10);
+    }
+    .home-sidebar .free-game-card:hover img {
+      transform: scale(1.07);
+      filter: saturate(1.12);
+    }
+    .home-sidebar .free-game-info h3 {
+      font-size: 13px;
+      line-height: 1.28;
+      font-weight: 800;
+      text-shadow: 0 2px 7px rgba(0,0,0,.95);
+    }
+    .home-sidebar .free-game-label {
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #00e887;
+      box-shadow: 0 2px 10px rgba(0,232,135,.22);
+      letter-spacing: .04em;
+    }
+    body.modo-claro .home-sidebar .release-calendar,
+    body.modo-claro .home-sidebar .free-games-box {
+      background: radial-gradient(ellipse at 0% 0%, rgba(0,190,105,.08), transparent 48%), linear-gradient(145deg,#fff,#f4f8f5);
+      border-color: #d8e5dc;
+      box-shadow: 0 12px 30px rgba(25,60,35,.08);
+    }
+    body.modo-claro .home-sidebar .release-title,
+    body.modo-claro .home-sidebar .free-games-title { color: #1b2920; }
+    body.modo-claro .home-sidebar .release-subtitle,
+    body.modo-claro .home-sidebar .free-games-subtitle { color: #65746a; }
+    body.modo-claro .home-sidebar .release-filter {
+      background: #f5f8f6;
+      border-color: #d8e5dc;
+      color: #405147;
+    }
+    body.modo-claro .home-sidebar .release-filter.active {
+      background: #00d982;
+      border-color: #00c875;
+      color: #062013;
+    }
+    @media (max-width: 800px) {
+      .home-sidebar .release-calendar,
+      .home-sidebar .free-games-box { padding: 17px !important; }
+    }
+    @media (max-width: 560px) {
+      .home-sidebar .free-game-card { height: 165px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-sidebar .release-calendar,
+      .home-sidebar .free-games-box,
+      .home-sidebar .release-card,
+      .home-sidebar .free-game-card,
+      .home-sidebar .free-game-card img { transition: none !important; }
+    }
+
 </style>
 
 
