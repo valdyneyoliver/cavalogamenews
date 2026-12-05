@@ -5518,6 +5518,19 @@ if (themeToggle) {
     }
   }
 
+  // Protege também as imagens dos cards de "Últimas notícias" dentro do artigo.
+  // O clique normal no card continua abrindo a notícia; apenas bloqueia o menu
+  // de contexto e o arraste direto da imagem.
+  document.addEventListener('contextmenu', event => {
+    const imagem = event.target.closest('.cgn-article-view img');
+    if (imagem) event.preventDefault();
+  }, true);
+
+  document.addEventListener('dragstart', event => {
+    const imagem = event.target.closest('.cgn-article-view img');
+    if (imagem) event.preventDefault();
+  }, true);
+
   document.addEventListener('click', event => {
     const voltar = event.target.closest('[data-cgn-back]');
     if (voltar) {
