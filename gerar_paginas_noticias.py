@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Gera páginas HTML estáticas com metadados Open Graph para o Discord.
-# Entrada: posts.json + index.html
+# Entrada: posts-AAAA.json + index.html
 # Saída: noticias/<slug>.html
 
 import html
@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 BASE_URL = "https://cavalogamenews.com.br/"
-POSTS_FILE = Path("posts.json")
+POSTS_PATTERN = "posts-*.json"
+LEGACY_POSTS_FILE = Path("posts.json")
 INDEX_FILE = Path("index.html")
 OUTPUT_DIR = Path("noticias")
 
@@ -77,18 +78,44 @@ def replace_or_add(pattern, replacement, document, flags=re.I | re.S):
     return updated if count else document.replace("</head>", replacement + "\n</head>", 1)
 
 def main():
-    if not POSTS_FILE.exists():
-        raise SystemExit("ERRO: posts.json não foi encontrado.")
     if not INDEX_FILE.exists():
         raise SystemExit("ERRO: index.html não foi encontrado.")
 
-    data = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
-    if isinstance(data, dict):
-        posts = data.get("posts", data.get("noticias", []))
-    else:
-        posts = data
-    if not isinstance(posts, list):
-        raise SystemExit("ERRO: posts.json precisa conter uma lista de notícias.")
+    arquivos_posts = sorted(
+        Path(".").glob(POSTS_PATTERN),
+        key=lambda arquivo: (
+            int(re.search(r"(\d{4})", arquivo.stem).group(1))
+            if re.search(r"(\d{4})", arquivo.stem) else 0
+        )
+    )
+
+    # Compatibilidade temporária: se ainda não houver arquivos anuais,
+    # permite executar usando o posts.json antigo.
+    if not arquivos_posts and LEGACY_POSTS_FILE.exists():
+        arquivos_posts = [LEGACY_POSTS_FILE]
+
+    if not arquivos_posts:
+        raise SystemExit("ERRO: nenhum arquivo posts-AAAA.json foi encontrado.")
+
+    posts = []
+    for arquivo in arquivos_posts:
+        try:
+            data = json.loads(arquivo.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as erro:
+            raise SystemExit(f"ERRO: JSON inválido em {arquivo}: {erro}")
+
+        if isinstance(data, dict):
+            lista = data.get("posts", data.get("noticias", []))
+        else:
+            lista = data
+
+        if not isinstance(lista, list):
+            raise SystemExit(f"ERRO: {arquivo} precisa conter uma lista de notícias.")
+
+        posts.extend(lista)
+
+    print(f"Arquivos carregados: {', '.join(arquivo.name for arquivo in arquivos_posts)}")
+    print(f"Total de notícias encontradas: {len(posts)}")
 
     template = INDEX_FILE.read_text(encoding="utf-8")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -151,7 +178,7 @@ def main():
 """
         page = page.replace("</head>", social + "\n</head>", 1)
 
-        # O index já identifica /noticias/<slug>.html e abre a notícia via posts.json.
+        # O index identifica /noticias/<slug>.html e abre a notícia pelos arquivos anuais.
         destination = OUTPUT_DIR / f"{slug}.html"
         destination.write_text(page, encoding="utf-8")
         gerados += 1
