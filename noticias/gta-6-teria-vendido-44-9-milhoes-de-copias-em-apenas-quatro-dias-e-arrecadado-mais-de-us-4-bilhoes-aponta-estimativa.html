@@ -4769,29 +4769,58 @@ function exibirCategorias(post) {
   return categorias.length ? categorias.join(" • ") : "Notícia";
 }
 
+/* Carrega automaticamente os arquivos anuais de notícias.
+   Procura do primeiro ano de publicação até o próximo ano-calendário. */
+let cachePostsAnuais = null;
+function carregarPostsAnuais() {
+  if (cachePostsAnuais) return cachePostsAnuais;
+
+  cachePostsAnuais = (async () => {
+    const anoInicial = 2026;
+    const anoFinal = new Date().getFullYear() + 1;
+    const arquivos = [];
+
+    for (let ano = anoInicial; ano <= anoFinal; ano++) {
+      arquivos.push(`posts-${ano}.json`);
+    }
+
+    const resultados = await Promise.all(arquivos.map(async arquivo => {
+      try {
+        const resposta = await fetch(arquivo, { cache: 'no-store' });
+        if (!resposta.ok) {
+          if (resposta.status === 404) return [];
+          throw new Error(`Erro ao carregar ${arquivo}: HTTP ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+        const lista = Array.isArray(dados)
+          ? dados
+          : (dados.posts || dados.noticias || []);
+
+        if (!Array.isArray(lista)) {
+          throw new Error(`Formato inválido em ${arquivo}`);
+        }
+        return lista;
+      } catch (erro) {
+        console.error(`CavaloGameNews: ${arquivo}`, erro);
+        if (erro instanceof TypeError) return [];
+        throw erro;
+      }
+    }));
+
+    return resultados.flat();
+  })();
+
+  return cachePostsAnuais;
+}
+
 /* =====================================================
    CARREGAR NOTÍCIAS
 ===================================================== */
 
 function carregarNoticias() {
 
-  fetch("posts.json")
-
-    .then(response => {
-
-      if (!response.ok) {
-
-        throw new Error(
-          "Erro ao carregar posts.json"
-        );
-
-      }
-
-
-      return response.json();
-
-    })
-
+  carregarPostsAnuais()
 
     .then(posts => {
 
@@ -4916,11 +4945,7 @@ function filtrarNoticias(categoria) {
   container.innerHTML = "";
 
 
-  fetch("posts.json")
-
-    .then(response =>
-      response.json()
-    )
+  carregarPostsAnuais()
 
     .then(posts => {
 
@@ -5025,11 +5050,7 @@ function buscarNoticias() {
   container.innerHTML = "";
 
 
-  fetch("posts.json")
-
-    .then(response =>
-      response.json()
-    )
+  carregarPostsAnuais()
 
     .then(posts => {
 
@@ -5169,11 +5190,7 @@ function carregarJogosGratis() {
 
   if (!container) return;
 
-  fetch("posts.json")
-    .then(response => {
-      if (!response.ok) throw new Error("Erro ao carregar jogos grátis");
-      return response.json();
-    })
+  carregarPostsAnuais()
     .then(posts => {
 
       const jogosGratis = posts.filter(post =>
@@ -5255,7 +5272,7 @@ if (themeToggle) {
 }
 
 
-/* Artigos internos montados diretamente a partir de posts.json.
+/* Artigos internos montados diretamente a partir de arquivos anuais de notícias.
    Não depende mais dos arquivos noticias/<id>.html para abrir a notícia. */
 (function () {
   const area = document.querySelector('.home-content-layout');
@@ -5322,7 +5339,7 @@ if (themeToggle) {
         return marcador;
       });
 
-    // Também aceita âncoras HTML vindas do posts.json, exibindo somente o nome.
+    // Também aceita âncoras HTML vindas do arquivos anuais de notícias, exibindo somente o nome.
     bruto = bruto.replace(
       /<a\b[^>]*\bhref\s*=\s*(["'])(https?:\/\/[^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi,
       (_, aspas, url, nome) => {
@@ -5422,11 +5439,8 @@ if (themeToggle) {
   async function obterPosts() {
     if (postsCache) return postsCache;
     if (!carregamentoPosts) {
-      carregamentoPosts = fetch('posts.json', { cache: 'no-store' }).then(r => {
-        if (!r.ok) throw new Error('Não foi possível carregar posts.json');
-        return r.json();
-      }).then(posts => {
-        if (!Array.isArray(posts)) throw new Error('Formato inválido de posts.json');
+      carregamentoPosts = carregarPostsAnuais().then(posts => {
+        if (!Array.isArray(posts)) throw new Error('Formato inválido nos arquivos anuais de notícias');
         postsCache = posts;
         return posts;
       });
@@ -5453,7 +5467,7 @@ if (themeToggle) {
     try {
       const posts = await obterPosts();
       const post = posts.find(p => String(p.id || '').trim() === String(id) || slugDaNoticia(p) === String(id));
-      if (!post) throw new Error('Notícia não encontrada no posts.json');
+      if (!post) throw new Error('Notícia não encontrada no arquivos anuais de notícias');
 
       if (visualizacao) visualizacao.remove();
       originais.forEach(el => { el.hidden = true; });
@@ -5514,7 +5528,7 @@ if (themeToggle) {
     } catch (erro) {
       console.error('CavaloGameNews:', erro);
       restaurar();
-      if (gravar) alert('Não foi possível abrir esta notícia. Confira se ela existe no posts.json.');
+      if (gravar) alert('Não foi possível abrir esta notícia. Confira se ela existe no arquivos anuais de notícias.');
     }
   }
 
