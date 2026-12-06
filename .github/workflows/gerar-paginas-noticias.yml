@@ -5,7 +5,8 @@ on:
     branches:
       - "**"
     paths:
-      - "posts.json"
+      - "posts-*.json"
+      - "posts.json" # compatibilidade durante a migração
       - "index.html"
       - "gerar_paginas_noticias.py"
       - ".github/workflows/gerar-paginas-noticias.yml"
