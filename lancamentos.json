@@ -1,31 +1,7 @@
 {
-  "atualizado_em": "2026-12-06",
+  "atualizado_em": "2026-12-08",
   "fonte": "RAWG",
   "jogos": [
-    {
-      "id": 1021074,
-      "nome": "Always With You: Meow & Mystery",
-      "slug": "always-with-you-meow-mystery",
-      "data": "2026-12-07",
-      "data_formatada": "07/12/2026",
-      "imagem": "https://media.rawg.io/media/screenshots/dd7/dd77766183d10d2f5a450970502fb5fd.jpg",
-      "plataformas": [
-        "PC"
-      ],
-      "link_rawg": "https://rawg.io/games/always-with-you-meow-mystery"
-    },
-    {
-      "id": 1020759,
-      "nome": "Elements Destiny",
-      "slug": "elements-destiny",
-      "data": "2026-12-07",
-      "data_formatada": "07/12/2026",
-      "imagem": "https://media.rawg.io/media/screenshots/afd/afd48dc02c76ee43edf376c4f9e7788e.jpg",
-      "plataformas": [
-        "PC"
-      ],
-      "link_rawg": "https://rawg.io/games/elements-destiny"
-    },
     {
       "id": 1018409,
       "nome": "Guns of Eschaton",
@@ -405,6 +381,20 @@
         "Xbox"
       ],
       "link_rawg": "https://rawg.io/games/no-rest-for-the-wicked-2024"
+    },
+    {
+      "id": 973389,
+      "nome": "Exodus (Archetype Entertainment)",
+      "slug": "exodus-archetype-entertainment",
+      "data": "2027-04-07",
+      "data_formatada": "07/04/2027",
+      "imagem": "https://media.rawg.io/media/screenshots/c78/c786d190185de97aa21a0ed1ababd3d3.jpg",
+      "plataformas": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "link_rawg": "https://rawg.io/games/exodus-archetype-entertainment"
     }
   ]
 }
