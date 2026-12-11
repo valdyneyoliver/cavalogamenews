@@ -1,19 +1,7 @@
 {
-  "atualizado_em": "2026-12-10",
+  "atualizado_em": "2026-12-11",
   "fonte": "RAWG",
   "jogos": [
-    {
-      "id": 1021073,
-      "nome": "Taboo University Book Two",
-      "slug": "taboo-university-book-two",
-      "data": "2026-12-10",
-      "data_formatada": "10/12/2026",
-      "imagem": "https://media.rawg.io/media/screenshots/b55/b55a2ff7380808c2d7bbafd6216cd716.jpg",
-      "plataformas": [
-        "PC"
-      ],
-      "link_rawg": "https://rawg.io/games/taboo-university-book-two"
-    },
     {
       "id": 391403,
       "nome": "Path of Exile 2",
@@ -317,6 +305,20 @@
         "PC"
       ],
       "link_rawg": "https://rawg.io/games/trainwatch"
+    },
+    {
+      "id": 1021183,
+      "nome": "Resident Evil Requiem: Echoes of Spencer",
+      "slug": "resident-evil-requiem-echoes-of-spencer",
+      "data": "2027-03-19",
+      "data_formatada": "19/03/2027",
+      "imagem": "https://media.rawg.io/media/screenshots/728/728fef0e568fca184a90d0a0215eb109.jpeg",
+      "plataformas": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "link_rawg": "https://rawg.io/games/resident-evil-requiem-echoes-of-spencer"
     },
     {
       "id": 1008979,
